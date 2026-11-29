@@ -960,6 +960,11 @@ table.sgrid{border-collapse:separate;border-spacing:0;min-width:100%}
 .plinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-width:120px}
 .plinks a{color:var(--ready);font-weight:600;overflow-wrap:anywhere}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.gbar>i{display:block;height:100%;background:var(--ready)}
+.gchart{width:100%;height:auto;display:block;margin-top:8px}
+.gstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.gstat div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.gstat b{display:block;font-size:22px}.gstat span{font-size:14px}
+.grow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.gtab{border-collapse:collapse;width:100%;min-width:560px}.gtab th,.gtab td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}.gtab th:first-child{text-align:left}.gtab thead th{font-size:13px;vertical-align:bottom}.gtab .gtot th,.gtab .gtot td{border-top:2px solid var(--ink)}
 .tile{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-height:64px;font:inherit}
 .tile b{display:block;font:600 16px var(--sans);overflow-wrap:anywhere}
 .tile span{display:block;margin-top:2px;color:var(--muted);font-size:14px}
@@ -1287,7 +1292,7 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
       <button class="btn ghost block nav" data-a="lib-home">Sources</button>
       <button class="btn ghost block nav" data-a="notebook-home">Notebook</button>
       <div class="ngrp" id="ngpers"><div class="nhead"><button type="button" class="btn ghost block nav" data-a="sgrp" data-g="_pers" id="npersh" aria-expanded="false">Personal</button><span class="ncar" aria-hidden="true">&#8250;</span></div>
-        <div class="nbody" id="npersb" hidden><button class="btn ghost block nav" data-a="jr-today">Journal</button><button class="btn ghost block nav" data-a="trk-home">Things I Track</button><button class="btn ghost block nav" data-a="shp-home">Shopping</button></div></div>
+        <div class="nbody" id="npersb" hidden><button class="btn ghost block nav" data-a="jr-today">Journal</button><button class="btn ghost block nav" data-a="trk-home">Things I Track</button><button class="btn ghost block nav" data-a="shp-home">Shopping</button><button class="btn ghost block nav" data-a="goal-home">Goal tracker</button></div></div>
       <button class="btn ghost block nav" data-a="calc-open">Calculator</button>
       <button class="btn ghost block nav" data-a="gsearch">Search Everything</button>
     </div>
@@ -1695,7 +1700,7 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 <div class="go"><button class="btn" id="spgo" data-a="splash-close">Open Prepared Pro</button><button class="btn ghost" data-a="splash-help">Help</button></div>
 <p class="terms" id="spterms"></p></div>
 <p class="by"><b>Ascent Studios</b><span>&copy; 2026 Ascent Studios LLC. All rights reserved.</span><span id="spver"></span></p></div>
-<dialog id="helpdlg"><form method="dialog"><h2>Help</h2><p class="hint" style="font-size:15px;margin:0">Tap a heading to open it.</p><div class="btnrow" style="margin:8px 0"><button type="button" class="btn ghost sm" data-a="check-update">Check for updates now</button> <button type="button" class="btn ghost sm" data-a="tour">Take the picture tour</button> <button type="button" class="btn ghost sm" data-a="guides-show">Show the &ldquo;in 5 minutes&rdquo; guides again</button></div><div id="helpbody"><div class="hsearchw"><input type="search" id="hsearch" placeholder="Search Help, for example: backup, letters, license" aria-label="Search Help" autocomplete="off"><p class="hint" id="hsnone" hidden>Nothing found. Try one word, such as backup.</p></div><div class="hcards"><button type="button" class="hcard" data-hg="hg-1"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-talk"/></svg><span>Talks and lessons</span></button><button type="button" class="hcard" data-hg="hg-2"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-write"/></svg><span>Writing and research</span></button><button type="button" class="hcard" data-hg="hg-3"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-meet"/></svg><span>Meetings and events</span></button><button type="button" class="hcard" data-hg="hg-4"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-people"/></svg><span>People</span></button><button type="button" class="hcard" data-hg="hg-5"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-money"/></svg><span>Money and shopping</span></button><button type="button" class="hcard" data-hg="hg-6"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-note"/></svg><span>Notes and journal</span></button></div><h3 class="hgrp" id="hg-0"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-flag"/></svg>Start here</h3><details open><summary>Getting started</summary><p>Prepared Pro keeps everything you are preparing in one place, on your own device. Five steps get you going.</p><ol><li><b>Choose your setup.</b> The first time you open it on a device, a short tour ends with Choose your setup. Pick the kind of work you do, and you land on My Day with a Start here card. To change it later, press Settings in the left column, then Getting started, then Choose your setup. The Start button at the top of the left column asks What do you want to do?</li><li><b>Start a project.</b> Press New project, give it a name, choose what you are preparing, and set the date it is due. Each kind starts with a checklist that fits it.</li><li><b>Open My Day.</b> My Day shows what is late, what is due today and what is coming this week, with the three colors explained in What the colors mean. The Overview has a Start anywhere section, so you do not have to work in order.</li><li><b>Add your people and notes.</b> Contacts keeps the people you write to and meet. The Notebook keeps your own notes and journal. Both can be linked to your projects.</li><li><b>Back up.</b> Everything is saved on your own device as you go. Now and then, press Backup and restore to save a copy, and use Sync Now! to move your work between your own devices.</li></ol><p>Looking for something? Use the search box at the top of this window. What is new is in the next section, and your computer or phone is covered in Windows, Android and Linux.</p></details><details><summary>What is new</summary><p>3.336: Two new templates for one person working toward a goal: My personal goal or challenge (goal and date, weekly checkpoints, weigh-ins, a plan for slip-ups and a finish-line review) and a Daily food and habit log with a weekly look-back. Find them under Fitness and wellness.</p><p>3.335: Four more kinds of work in the setup picker: Wedding or family event, Private tutor or lessons teacher, Collector or hobbyist, and Traveler or trip organizer. Each sets up folders, a daily routine and four starter templates.</p><p>3.334: Four more kinds of work in the setup picker: Researcher or graduate student, Tabletop game master, Homeowner or renovation planner, and Board member or association volunteer. Each sets up folders, a daily routine and four starter templates.</p>
+<dialog id="helpdlg"><form method="dialog"><h2>Help</h2><p class="hint" style="font-size:15px;margin:0">Tap a heading to open it.</p><div class="btnrow" style="margin:8px 0"><button type="button" class="btn ghost sm" data-a="check-update">Check for updates now</button> <button type="button" class="btn ghost sm" data-a="tour">Take the picture tour</button> <button type="button" class="btn ghost sm" data-a="guides-show">Show the &ldquo;in 5 minutes&rdquo; guides again</button></div><div id="helpbody"><div class="hsearchw"><input type="search" id="hsearch" placeholder="Search Help, for example: backup, letters, license" aria-label="Search Help" autocomplete="off"><p class="hint" id="hsnone" hidden>Nothing found. Try one word, such as backup.</p></div><div class="hcards"><button type="button" class="hcard" data-hg="hg-1"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-talk"/></svg><span>Talks and lessons</span></button><button type="button" class="hcard" data-hg="hg-2"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-write"/></svg><span>Writing and research</span></button><button type="button" class="hcard" data-hg="hg-3"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-meet"/></svg><span>Meetings and events</span></button><button type="button" class="hcard" data-hg="hg-4"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-people"/></svg><span>People</span></button><button type="button" class="hcard" data-hg="hg-5"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-money"/></svg><span>Money and shopping</span></button><button type="button" class="hcard" data-hg="hg-6"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-note"/></svg><span>Notes and journal</span></button></div><h3 class="hgrp" id="hg-0"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-flag"/></svg>Start here</h3><details open><summary>Getting started</summary><p>Prepared Pro keeps everything you are preparing in one place, on your own device. Five steps get you going.</p><ol><li><b>Choose your setup.</b> The first time you open it on a device, a short tour ends with Choose your setup. Pick the kind of work you do, and you land on My Day with a Start here card. To change it later, press Settings in the left column, then Getting started, then Choose your setup. The Start button at the top of the left column asks What do you want to do?</li><li><b>Start a project.</b> Press New project, give it a name, choose what you are preparing, and set the date it is due. Each kind starts with a checklist that fits it.</li><li><b>Open My Day.</b> My Day shows what is late, what is due today and what is coming this week, with the three colors explained in What the colors mean. The Overview has a Start anywhere section, so you do not have to work in order.</li><li><b>Add your people and notes.</b> Contacts keeps the people you write to and meet. The Notebook keeps your own notes and journal. Both can be linked to your projects.</li><li><b>Back up.</b> Everything is saved on your own device as you go. Now and then, press Backup and restore to save a copy, and use Sync Now! to move your work between your own devices.</li></ol><p>Looking for something? Use the search box at the top of this window. What is new is in the next section, and your computer or phone is covered in Windows, Android and Linux.</p></details><details><summary>What is new</summary><p>3.337: A new Goal tracker, in the left column under Personal. Set one goal (for example your weight, a target number and a date), then write your weight, steps and workout each day and watch a chart, the pace you need and your last 7 days. Add what you eat through the day and see running totals of calories, protein, carbs, fat, fiber, sugar and sodium, with week and month totals. Press Copy for an AI, paste the request into any AI, then paste its reply back and the nutrition numbers fill in by themselves. A small Goal tracker panel on My Day reminds you. It stays on this device and is for your own planning, not medical advice.</p><p>3.336: Two new templates for one person working toward a goal: My personal goal or challenge (goal and date, weekly checkpoints, weigh-ins, a plan for slip-ups and a finish-line review) and a Daily food and habit log with a weekly look-back. Find them under Fitness and wellness.</p><p>3.335: Four more kinds of work in the setup picker: Wedding or family event, Private tutor or lessons teacher, Collector or hobbyist, and Traveler or trip organizer. Each sets up folders, a daily routine and four starter templates.</p><p>3.334: Four more kinds of work in the setup picker: Researcher or graduate student, Tabletop game master, Homeowner or renovation planner, and Board member or association volunteer. Each sets up folders, a daily routine and four starter templates.</p>
 <p>3.333: Four new kinds of work in the setup picker: Executor or estate settler, Patient or health advocate, Parent or homeschool parent, and Pet owner, trainer or rescue. Each sets up folders, a daily routine and four starter templates. Caregiver gets four more templates: a handoff sheet, respite and backup help, claims and paperwork, and medical trips and expenses. The setup picker now has a Find your kind of work box.</p>
 <p>3.332: With a background picture on, the Pin to side button at the top right of a page now has its own light backing, so it can be read on dark pictures such as Stage.</p>
 <p>3.331: You can now use your own picture as the background. Open Settings, Colors, and press Choose my own picture, or use the picture choice in a My Day view. Each view keeps its own. The picture is shrunk to fit and stays on this device. Finances and other pages now have the whole page on the soft frosted sheet, not just part of it.</p>
@@ -2091,6 +2096,53 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <h2 id="shplttitle">New shopping list</h2>
     <label class="f">Name<input name="name" maxlength="60" required placeholder="Groceries, Pharmacy, Hardware store"></label>
     <div class="row"><button class="btn danger" id="shpldel" value="delete" formnovalidate type="submit" hidden>Delete this list</button><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog id="goalsdlg">
+  <form method="dialog" id="goalsform">
+    <h2 id="goalstitle">Set up my goal</h2>
+    <p class="hint" style="margin:0 0 8px">For a health goal, check your plan with your doctor first.</p>
+    <label class="f">Name<input name="name" maxlength="60" required></label>
+    <div class="row2"><label class="f">Starting number<input name="start" inputmode="decimal" placeholder="Where you are now"></label><label class="f">Target number<input name="target" inputmode="decimal" placeholder="169"></label></div>
+    <label class="f">What it is measured in<input name="unit" maxlength="12" placeholder="lb, kg, $, books"></label>
+    <div class="row2"><label class="f">Start date<input type="date" name="sdate"></label><label class="f">Finish date<input type="date" name="edate"></label></div>
+    <div class="row2"><label class="f">Daily steps goal (optional)<input name="steps" inputmode="numeric" placeholder="8000"></label><label class="f">Daily workout minutes (optional)<input name="mins" inputmode="numeric" placeholder="30"></label></div>
+    <label class="f">Daily calories you plan to eat (optional)<input name="cal" inputmode="numeric" placeholder="From your doctor or dietitian"></label>
+    <div class="row"><button class="btn danger" id="goalsdel" value="delete" formnovalidate type="submit" hidden>Delete this goal</button><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog id="goaledlg">
+  <form method="dialog" id="goaleform">
+    <h2 id="goaletitle">Add numbers for a day</h2>
+    <label class="f">Day<input type="date" name="d" required></label>
+    <label class="f"><span id="goalewl">Weight</span><input name="w" inputmode="decimal"></label>
+    <div class="row2"><label class="f">Steps<input name="st" inputmode="numeric"></label><label class="f">Workout minutes<input name="mn" inputmode="numeric"></label></div>
+    <label class="f">What kind of workout<input name="wt" maxlength="80" placeholder="Walk, bike, weights"></label>
+    <div class="row2"><label class="f">Glasses of water<input name="wa" inputmode="numeric"></label><label class="f">How I felt<input name="fe" maxlength="160" placeholder="Good energy, tired, sore"></label></div>
+    <div class="row"><button class="btn danger" id="goaledel" value="delete" formnovalidate type="submit" hidden>Remove this day</button><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog id="goalfdlg">
+  <form method="dialog" id="goalfform">
+    <h2 id="goalftitle">Add food</h2>
+    <div class="row2"><label class="f">Day<input type="date" name="d" required></label><label class="f">Meal<select name="m"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select></label></div>
+    <label class="f">What did you eat or drink?<textarea name="tx" rows="3" maxlength="400" required placeholder="2 scrambled eggs, 1 slice of toast with butter, black coffee"></textarea></label>
+    <details id="goalfnum"><summary>Add the numbers myself (optional)</summary>
+      <p class="hint" style="margin:6px 0">Leave these empty and an AI can fill them in for you later.</p>
+      <div class="row2"><label class="f">Calories (kcal)<input name="cal" inputmode="decimal"></label><label class="f">Protein (g)<input name="p" inputmode="decimal"></label></div>
+      <div class="row2"><label class="f">Carbs (g)<input name="c" inputmode="decimal"></label><label class="f">Fat (g)<input name="f" inputmode="decimal"></label></div>
+      <div class="row2"><label class="f">Fiber (g)<input name="fi" inputmode="decimal"></label><label class="f">Sugar (g)<input name="su" inputmode="decimal"></label></div>
+      <label class="f">Sodium (mg)<input name="na" inputmode="decimal"></label>
+    </details>
+    <div class="row"><button class="btn danger" id="goalfdel" value="delete" formnovalidate type="submit" hidden>Remove this food</button><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog id="goalpdlg">
+  <form method="dialog" id="goalpform">
+    <h2>Paste the AI's answer</h2>
+    <p class="hint" style="margin:0 0 8px">Copy the whole reply from your AI, then paste it here. Prepared Pro reads the numbers and adds them to your foods.</p>
+    <label class="f">The AI's reply<textarea name="txt" rows="8" required></textarea></label>
+    <div class="row"><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Fill in my foods</button></div>
   </form>
 </dialog>
 <dialog id="cpndlg">
@@ -3106,7 +3158,7 @@ function load(){
       s.toolbox = tbNorm(s.toolbox); tbMigrate(s);
       if(!Array.isArray(s.bringTemplate)) s.bringTemplate = [];
       if(!Array.isArray(s.contacts)) s.contacts = [];
-      if(!Array.isArray(s.track)) s.track = []; if(!Array.isArray(s.places)) s.places = []; if(!Array.isArray(s.shop)) s.shop = []; if(!Array.isArray(s.coupons)) s.coupons = []; if(!s.shopMemo || typeof s.shopMemo !== 'object') s.shopMemo = {}; if(!s.mout || typeof s.mout !== 'object' || Array.isArray(s.mout)) s.mout = {};
+      if(!Array.isArray(s.track)) s.track = []; if(!Array.isArray(s.places)) s.places = []; if(!Array.isArray(s.shop)) s.shop = []; if(!Array.isArray(s.goals)) s.goals = []; if(!Array.isArray(s.coupons)) s.coupons = []; if(!s.shopMemo || typeof s.shopMemo !== 'object') s.shopMemo = {}; if(!s.mout || typeof s.mout !== 'object' || Array.isArray(s.mout)) s.mout = {};
       nbEnsure(s);
       if(!s.release || typeof s.release !== 'object') delete s.release;
       if(!Array.isArray(s.templates)) s.templates = [];
@@ -4218,7 +4270,7 @@ function tplUseHtml(p){
 }
 const TPL_LINKS = {
   't-listing':[['Open the Catalog','catalog-home']], 't-sourcing':[['Open the Catalog','catalog-home']], 't-sellertax':[['Open the Catalog','catalog-home']], 't-shipping':[['Open the Catalog','catalog-home']],
-  't-pet':[['Open Things I Track','trk-home']], 't-homeitems':[['Open Things I Track','trk-home']], 't-healthroutine':[['Open Things I Track','trk-home']], 't-doctor':[['Open Things I Track','trk-home']],
+  't-pet':[['Open Things I Track','trk-home']], 't-pgoal':[['Open the Goal tracker','goal-home']], 't-pfood':[['Open the Goal tracker','goal-home']], 't-homeitems':[['Open Things I Track','trk-home']], 't-healthroutine':[['Open Things I Track','trk-home']], 't-doctor':[['Open Things I Track','trk-home']],
   'b-donorthanks':[['Open Finances','giving-home'],['Write letters','lt-open']], 'b-appeal':[['Open Finances','giving-home'],['Write letters','lt-open']], 'b-fundevent':[['Open Finances','giving-home'],['Write letters','lt-open']],
   't-booklaunch':[['Open the Catalog','catalog-home']], 't-softsale':[['Open the Catalog','catalog-home'],['Open Contacts','contacts-home']], 't-clientprod':[['Open Contacts','contacts-home'],['Open Series','series-home']],
   't-salescall':[['Open Contacts','contacts-home']], 't-complaint':[['Open Contacts','contacts-home'],['Write a letter','lt-open']], 't-volunteer':[['Open Contacts','contacts-home'],['Write letters','lt-open']],
@@ -4366,6 +4418,7 @@ function renderMain(){
   if(ui.meetings === 'catalog'){ main.innerHTML = catalogHtml(); nbLazy(); return; }
   if(ui.meetings === 'track'){ main.innerHTML = trkHtml(); nbLazy(); return; }
   if(ui.meetings === 'shop'){ main.innerHTML = shopHtml(); nbLazy(); return; }
+  if(ui.meetings === 'goal'){ main.innerHTML = goalHtml(); return; }
   if(ui.meetings === 'giving'){ main.innerHTML = finHtml(); return; }
   if(ui.meetings === 'costs'){ const cp = mnCur(); if(cp){ main.innerHTML = mnHtml(cp); return; } ui.meetings = false; }
   if(ui.meetings === 'review'){ main.innerHTML = reviewHtml(); return; }
@@ -4687,6 +4740,7 @@ function pnScreenKind(){
   if(m === 'lib') return 'l-lib';
   if(m === 'day') return '';
   if(m === 'shop') return 'shop';
+  if(m === 'goal') return '';
   if(m && m !== 'lib' && m !== 'toolbox' && m !== 'shop' && m !== 'costs' && m !== 'review') return 'l-room';
   if(!m && ui.contacts) return 'l-contact';
   return '';
@@ -5054,7 +5108,7 @@ function gsSnip(text, words){
   if(at < 0) return t.slice(0, 80);
   const a = Math.max(0, at - 30); return (a ? '…' : '') + t.slice(a, a + 90) + (a + 90 < t.length ? '…' : '');
 }
-const GS_NAV = [['day-home', 'My Day', 'today to-do follow-up appointment'], ['contacts-home', 'Contacts', 'people address book phone'], ['letters-home', 'Letters', 'letter mail merge'], ['toolbox-home', 'Toolbox', 'websites accounts passwords'], ['giving-home', 'Finances', 'money expense mileage giving donation receipts'], ['catalog-home', 'Catalog', 'products selling'], ['meetings-home', 'Meetings', 'zoom rooms'], ['calendar', 'Calendar', 'reminders month week'], ['lib-home', 'Sources', 'books citations'], ['notebook-home', 'Notebook', 'notes ideas pictures'], ['jr-today', 'Journal', 'diary'], ['trk-home', 'Things I Track', 'medicines medications supplements vehicles pets home emergency kit places categories hobby lessons exercise collection garden'], ['shp-home', 'Shopping', 'grocery list'], ['backup', 'Backup and restore', 'save my work sync'], ['appearance', 'Appearance', 'colors text size theme buttons']];
+const GS_NAV = [['day-home', 'My Day', 'today to-do follow-up appointment'], ['contacts-home', 'Contacts', 'people address book phone'], ['letters-home', 'Letters', 'letter mail merge'], ['toolbox-home', 'Toolbox', 'websites accounts passwords'], ['giving-home', 'Finances', 'money expense mileage giving donation receipts'], ['catalog-home', 'Catalog', 'products selling'], ['meetings-home', 'Meetings', 'zoom rooms'], ['calendar', 'Calendar', 'reminders month week'], ['lib-home', 'Sources', 'books citations'], ['notebook-home', 'Notebook', 'notes ideas pictures'], ['jr-today', 'Journal', 'diary'], ['trk-home', 'Things I Track', 'medicines medications supplements vehicles pets home emergency kit places categories hobby lessons exercise collection garden'], ['shp-home', 'Shopping', 'grocery list'], ['goal-home', 'Goal tracker', 'weight loss goal weigh-in steps workout food calories nutrition diet protein'], ['backup', 'Backup and restore', 'save my work sync'], ['appearance', 'Appearance', 'colors text size theme buttons']];
 function gsRun(q){
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), out = {'Go to':[], Projects:[], Writing:[], Checklist:[], Contacts:[], Sources:[], Meetings:[], Letters:[], Toolbox:[], Notebook:[], 'Things I Track':[], 'My Day':[], Help:[]};
   if(!words.length || q.trim().length < 2) return null;
@@ -5126,7 +5180,7 @@ function tdRow(t){
   return `<div class="tdrow${t.done ? ' done' : ''}${!t.done && t.due ? (late ? ' tdlate' : t.due === t0 ? ' tdtoday' : '') : ''}"><button type="button" class="tdchk" data-a="td-tog" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.text)}">&#10003;</button><div style="min-width:0"><b>${t.done && t.out ? '<span class="tdtag' + (t.out === 'att' ? ' tdp-ok' : '') + '">' + (t.out === 'att' ? 'Attended' : 'Missed') + '</span>' : ''}${t.pri && !t.done ? '<span class="tdtag tdp-' + t.pri + '">' + (t.pri === 'urg' ? 'Urgent' : 'Important') + '</span>' : ''}${t.kind === 'follow' ? '<span class="tdtag">Follow-up</span>' : t.kind === 'appt' ? '<span class="tdtag">Appointment</span>' : ''}${esc(t.text)}</b>${bits ? '<span class="meta">' + bits + '</span>' : ''}${pr ? '<button type="button" class="link tdundo" data-a="td-proj" data-pid="' + esc(pr.id) + '">Open the project: ' + esc(pr.title) + '</button>' : ''}${t.nid ? '<button type="button" class="link tdundo" data-a="td-note" data-nid="' + esc(t.nid) + '">Open the note</button>' : ''}${!t.done ? '<button type="button" class="link tdundo tdprib" data-a="td-pri" data-id="' + esc(t.id) + '">' + (t.pri === 'urg' ? 'Clear priority' : t.pri === 'imp' ? 'Make it urgent' : 'Mark important') + '</button>' : ''}${t.done ? '<button type="button" class="link tdundo" data-a="td-tog" data-id="' + esc(t.id) + '">Mark not done</button>' : ''}${t.note ? '<span class="meta" style="display:block;white-space:pre-line">' + esc(t.note) + '</span>' : ''}${!t.done ? evActHtml({loc:t.loc, people:t.who}) : ''}</div><button class="iedit" data-a="td-edit" data-id="${esc(t.id)}" aria-label="Edit: ${esc(t.text)}">Edit</button></div>`;
 }
 /* ---------- Customize My Day ---------- */
-const DAY_PANELS = [['tl', 'Numbers at a glance', 'main'], ['dc', 'People to stay in touch with', 'alerts'], ['tr', 'Things I Track that are due', 'alerts'], ['dy', 'Every day: things to tick off', 'alerts'], ['sh', 'Shopping and coupons', 'alerts'], ['cr', 'Catalog items ready to promote', 'alerts'], ['rl', 'Releases and permissions expiring', 'alerts'], ['add', 'Add something', 'main'], ['list', 'To-dos and follow-ups', 'main'], ['rt', 'Daily routines', 'main'], ['lk', 'Find a Person or Place', 'aside'], ['cal', 'Calendar', 'aside'], ['jr', 'Journal', 'aside'], ['calc', 'Calculator', 'aside'], ['wk', 'From your projects this week', 'aside'], ['mt', 'Meetings coming up', 'aside'], ['nt', 'Recent notes', 'aside'], ['pj', 'Projects', 'main'], ['sv', 'Series', 'aside'], ['ct', 'Contacts', 'aside'], ['lt', 'Letters', 'aside'], ['fn', 'Finances', 'aside'], ['cl', 'Catalog', 'aside'], ['sq', 'Search Everything', 'aside'], ['ql', 'Quick links to every page', 'aside'], ['ow', 'Money owed to me', 'alerts'], ['em', 'Emergency kit and safe place', 'alerts']];
+const DAY_PANELS = [['tl', 'Numbers at a glance', 'main'], ['dc', 'People to stay in touch with', 'alerts'], ['tr', 'Things I Track that are due', 'alerts'], ['dy', 'Every day: things to tick off', 'alerts'], ['sh', 'Shopping and coupons', 'alerts'], ['cr', 'Catalog items ready to promote', 'alerts'], ['rl', 'Releases and permissions expiring', 'alerts'], ['add', 'Add something', 'main'], ['list', 'To-dos and follow-ups', 'main'], ['rt', 'Daily routines', 'main'], ['lk', 'Find a Person or Place', 'aside'], ['cal', 'Calendar', 'aside'], ['jr', 'Journal', 'aside'], ['calc', 'Calculator', 'aside'], ['wk', 'From your projects this week', 'aside'], ['mt', 'Meetings coming up', 'aside'], ['nt', 'Recent notes', 'aside'], ['pj', 'Projects', 'main'], ['sv', 'Series', 'aside'], ['ct', 'Contacts', 'aside'], ['lt', 'Letters', 'aside'], ['fn', 'Finances', 'aside'], ['cl', 'Catalog', 'aside'], ['sq', 'Search Everything', 'aside'], ['ql', 'Quick links to every page', 'aside'], ['ow', 'Money owed to me', 'alerts'], ['em', 'Emergency kit and safe place', 'alerts'], ['gl', 'Goal tracker', 'alerts']];
 const DAY_PRESETS = [['all', 'Everything', []], ['work', 'Work mix', ['tr', 'sh']], ['personal', 'Personal mix', ['cr', 'rl', 'wk']], ['simple', 'Simple', ['dc', 'tr', 'sh', 'cr', 'rl', 'lk', 'wk', 'calc']]];
 /* My Day views: Home, Work and so on. They live in the data (so a backup carries them); only the one showing is per device. */
 const DV_MAX = 12, DV_PANEL_MAX = 12, DV_ZONES = ['alerts', 'main', 'aside'];
@@ -5411,7 +5465,7 @@ function dayHtml(){
       <div class="btnrow" style="margin:0 0 8px">${pchip('today', 'Today', over.length + today_.length)}${pchip('week', 'This week', over.length + today_.length + soon7.length)}${pchip('', 'Everything', over.length + today_.length + soon.length + none.length)}${pchip('done', 'Done')}</div>
       ${per === 'done' ? '' : earlierHtml()}${per === 'done' ? '' : per === 'today' ? (over.length || today_.length ? sec('Overdue', over) + sec('Today', today_) : '<p class="hint">Nothing due today. Nice work.</p>') : per === 'week' ? (over.length || today_.length || soon7.length ? sec('Overdue', over) + sec('Today', today_) + sec('This week', soon7) : '<p class="hint">Nothing due in the next seven days.</p>') : (over.length || today_.length || soon.length || none.length ? sec('Urgent and important', fl, cmpP) + sec('Overdue', over.filter(nf)) + sec('Today', today_.filter(nf)) + sec('Coming up', soon.filter(nf)) + sec('No date', none.filter(nf)) : '<p class="hint">Nothing here. Add a to-do or a follow-up above, and it will show up on its due date.</p>')}
       ${done.length && (per === '' || per === 'done') ? `<h3 class="grp">Done recently</h3><section class="sec">${done.map(tdRow).join('')}</section><div class="btnrow"><button class="btn ghost" data-a="td-clear">Clear completed</button></div>` : ''}</div>`,
-    lk:() => lkHtml(), rt:() => rtPanelHtml(), jr:() => jrPanelHtml(), mt:() => dpMeetHtml(), nt:() => dpNotesHtml(), pj:() => dpProjHtml(), sv:() => dpSerHtml(), ct:() => dpConHtml(), lt:() => dpLetHtml(), fn:() => dpFinHtml(), cl:() => dpCatHtml(), sq:() => dpSearchHtml(), ql:() => dpLinksHtml(), ow:() => dpOweHtml(), cal:() => miniCalHtml(), calc:() => calcPanelHtml(), wk:() => wk}, zn = (z, parts) => { const arr = !!ui.dayArr; const L = lay.order.filter(k => dayZone(lay, k) === z && (arr || !lay.hide.includes(k))).map(k => { const h = P[k] ? P[k]() : dayCustomHtml(k); if(!h && !arr) return ''; const nm = dayPn(k)[1];
+    lk:() => lkHtml(), rt:() => rtPanelHtml(), jr:() => jrPanelHtml(), gl:() => goalDayHtml(), mt:() => dpMeetHtml(), nt:() => dpNotesHtml(), pj:() => dpProjHtml(), sv:() => dpSerHtml(), ct:() => dpConHtml(), lt:() => dpLetHtml(), fn:() => dpFinHtml(), cl:() => dpCatHtml(), sq:() => dpSearchHtml(), ql:() => dpLinksHtml(), ow:() => dpOweHtml(), cal:() => miniCalHtml(), calc:() => calcPanelHtml(), wk:() => wk}, zn = (z, parts) => { const arr = !!ui.dayArr; const L = lay.order.filter(k => dayZone(lay, k) === z && (arr || !lay.hide.includes(k))).map(k => { const h = P[k] ? P[k]() : dayCustomHtml(k); if(!h && !arr) return ''; const nm = dayPn(k)[1];
       const isCol = lay.col.includes(k), late = h ? dayLate(k) : 0, tod = h ? dayToday(k) : 0, body = !h ? '' : isCol ? dayBar(k, nm, late, tod) : h + (arr ? '' : dayTog(k, nm, late, tod));
       return '<div class="dpw' + (late ? (isCol ? ' latebar' : ' late') : '') + (tod ? (isCol ? ' duebar' : ' due') : '') + '" data-pk="' + k + '">' + (arr ? '<button type="button" class="dgrip" data-pk="' + k + '" aria-label="Drag to move ' + esc(nm) + '">&#10303; Move: ' + esc(nm) + (lay.hide.includes(k) ? ' (hidden)' : !h ? ' (nothing to show now)' : '') + '</button>' : '') + (arr && lay.hide.includes(k) ? '' : body) + '</div>'; }); return parts ? L : L.join(''); }, asideCols = () => { const L = zn('aside', true).filter(Boolean); if(dayCols() !== '4' || L.length < 2) return L.join(''); const n = Math.ceil(L.length / 2); return '<div class="dacol">' + L.slice(0, n).join('') + '</div><div class="dacol">' + L.slice(n).join('') + '</div>'; };
   return back + `<div class="proj"><header class="phead dayhead">${orgBannerHtml()}<h2>My Day</h2><span class="dhbtns" style="float:right;display:flex;gap:6px;align-items:center">${ui.dayArr ? '<button type="button" class="btn sm" data-a="day-arrange">Done arranging</button>' : ''}<button type="button" class="btn sm ghost" data-a="wr-open">Weekly review</button><details class="dmore"><summary aria-label="My Day options" title="My Day options">&#8943;</summary><div class="dmenu"><button type="button" class="pmi" data-a="wd-open">What do you want to do?</button><button type="button" class="pmi" data-a="pn-open" data-k="day" data-ref="">Pin My Day to the side</button><button type="button" class="pmi" data-a="dcol-all">Collapse all panels</button><button type="button" class="pmi" data-a="dcol-none">Expand all panels</button><button type="button" class="pmi" data-a="day-cols" data-n="2">${dayCols() === '2' ? '&#10003; ' : ''}Two columns</button><button type="button" class="pmi" data-a="day-cols" data-n="3">${dayCols() === '3' ? '&#10003; ' : ''}Three columns</button><button type="button" class="pmi" data-a="day-cols" data-n="4">${dayCols() === '4' ? '&#10003; ' : ''}Four columns</button><button type="button" class="pmi" data-a="day-reset">Put the panels back where they were</button><button type="button" class="pmi" data-a="day-cust">Panels and columns</button><button type="button" class="pmi" data-a="rt-edit">Daily routines</button><button type="button" class="pmi" data-a="appearance">Settings (colors, text size, buttons)</button></div></details></span>${shHtml() ? '<p class="sub">To-dos and follow-ups that do not belong to one project. What is due today and overdue comes first.</p>' : ''}${dvTabs()}</header>
@@ -6905,7 +6959,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.336';
+const APP_VERSION = '3.337';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8727,7 +8781,7 @@ function exportBackup(share, folder){
 }
 function backupData(){
   syncScan();
-  return {catalog:state.catalog || [], track:state.track || [], trackCats:state.trackCats || [], places:state.places || [], shop:state.shop || [], coupons:state.coupons || [], shopMemo:state.shopMemo || {}, mout:state.mout || {}, projects:state.projects, tools:state.tools || [], org:orgNorm(state.orgInfo), me:meNorm(state.me), toolbox:(state.toolbox || []).map(t => { const o = Object.assign({}, t); delete o.file; return o; }), series:state.series, bringTemplate:state.bringTemplate || [], templates:state.templates || [], contacts:state.contacts || [], groups:state.groups || [], rooms:state.rooms || [], lib:state.lib || [], todo:state.todo || [], routines:state.routines || [], ledger:state.ledger || [], budgets:state.budgets || [], invoices:state.invoices || [], books:state.books || [], worth:state.worth || [], timelog:state.timelog || [], release:state.release || {}, notebook:nbEnsure(state), lines:state.lines || [], letters:state.letters || [], lsent:state.lsent || [], heads:state.heads || [], dviews:dvEnsure(), layout:layShared(layAll(), true), sync:syncExport()};
+  return {catalog:state.catalog || [], track:state.track || [], trackCats:state.trackCats || [], places:state.places || [], shop:state.shop || [], goals:goalNorm(state.goals), coupons:state.coupons || [], shopMemo:state.shopMemo || {}, mout:state.mout || {}, projects:state.projects, tools:state.tools || [], org:orgNorm(state.orgInfo), me:meNorm(state.me), toolbox:(state.toolbox || []).map(t => { const o = Object.assign({}, t); delete o.file; return o; }), series:state.series, bringTemplate:state.bringTemplate || [], templates:state.templates || [], contacts:state.contacts || [], groups:state.groups || [], rooms:state.rooms || [], lib:state.lib || [], todo:state.todo || [], routines:state.routines || [], ledger:state.ledger || [], budgets:state.budgets || [], invoices:state.invoices || [], books:state.books || [], worth:state.worth || [], timelog:state.timelog || [], release:state.release || {}, notebook:nbEnsure(state), lines:state.lines || [], letters:state.letters || [], lsent:state.lsent || [], heads:state.heads || [], dviews:dvEnsure(), layout:layShared(layAll(), true), sync:syncExport()};
 }
 function writeBackup(images){
   const data = backupData();
@@ -9833,7 +9887,7 @@ nt('t-challenge','30-day challenge',14,'Design, launch, daily support and wrap-u
   ['daily','Daily encouragement','Write seven short, varied encouragement messages for the first week of a 30-day challenge.'],
   ['finish','Finish-line message','Write a warm finish-line message that celebrates everyone who took part and offers a next step.']]);
 nt('t-pgoal','My personal goal or challenge',14,'Goal, weekly checkpoints, weigh-ins, slips and finish line','goal,tools',
-  'Use this to work toward one personal goal by a set date, such as a weight, savings or reading goal. It is made for one person, not a group. For a health goal, check your plan with your doctor.',
+  'Use this to work toward one personal goal by a set date, such as a weight, savings or reading goal. It is made for one person, not a group. For a health goal, check your plan with your doctor. Record your daily numbers in the Goal tracker (left column, under Personal). This checklist is the plan around them.',
   'Getting to 169 pounds by January 31: today\'s weight and the goal written down, a target for each Sunday, a weekly weigh-in, a plan for slip-ups, and a review on the finish date.','goals',[
   ['Goal and date',['!!The goal in one sentence, with the number and the date','!!Starting point written down with today\'s date','!Why it matters to me written in a line','!Plan checked with my doctor if it is about health','Who will check in on me chosen']],
   ['Weekly checkpoints',['!!A target written for each week up to the date','!!Same day and time each week for the weigh-in or measure','!Result written next to the target','!Small change made when I am off track','Reward chosen for each milestone']],
@@ -9844,7 +9898,7 @@ nt('t-pgoal','My personal goal or challenge',14,'Goal, weekly checkpoints, weigh
   ['slip','Slip-up plan','From the slip-ups I list, write a short, kind plan for each one, with one easy next step.','',true],
   ['review','Finish-line review','From my weekly results, write a short, honest review of how the goal went and what to do next.']]);
 nt('t-pfood','Daily food and habit log',14,'Food, habits and a weekly look-back','goal,tools',
-  'Use this next to a personal goal to write down what you eat each day and how it went. It is a simple log, not a calorie database. If you count calories in another app, copy the daily total here.',
+  'Use this next to a personal goal to write down what you eat each day and how it went. It is a simple log, not a calorie database. The Goal tracker keeps the daily food totals and fills in nutrition with an AI. This checklist is the routine around it.',
   'Each evening: what I ate, my calorie total from my other app if I use one, whether I walked and planned tomorrow\'s meals, and one line on how I felt. On Sunday a look-back at the week.','goals',[
   ['Each day',['!!What I ate at each meal and snack written down','!Calorie total copied in if I use another app','!Walk or exercise done','!Water and sleep noted','One line on how I felt']],
   ['Plan ahead',['!!Tomorrow\'s meals planned tonight','!Groceries checked for the week','!Plan for eating out or a party','Easy meals ready for busy days']],
@@ -11599,7 +11653,7 @@ function courseMail(p){
 /* ---------- Safe sync ----------
    Remembers when each item last changed (state.sync.t) and what was deleted (state.sync.d), so two devices can
    be combined without losing work: the newest change to each item wins, and a deletion wins over an older copy. */
-const SYNC_COLLS = ['projects', 'series', 'tools', 'contacts', 'groups', 'rooms', 'letters', 'lsent', 'toolbox', 'heads', 'catalog', 'track', 'places', 'shop', 'coupons', 'lib', 'todo', 'templates', 'lines', 'dviews', 'nbn', 'nbf', 'routines', 'ledger', 'budgets', 'invoices', 'timelog', 'books', 'worth'];
+const SYNC_COLLS = ['projects', 'series', 'tools', 'contacts', 'groups', 'rooms', 'letters', 'lsent', 'toolbox', 'heads', 'catalog', 'track', 'places', 'shop', 'goals', 'coupons', 'lib', 'todo', 'templates', 'lines', 'dviews', 'nbn', 'nbf', 'routines', 'ledger', 'budgets', 'invoices', 'timelog', 'books', 'worth'];
 const SYNC_ONE = ['layout', 'release', 'bringTemplate', 'shopMemo', 'mout', 'me', 'orgInfo'], SYNC_KEEP = 120 * 86400000;
 function syncMeta(){ if(!state.sync || typeof state.sync !== 'object' || Array.isArray(state.sync)) state.sync = {}; const m = state.sync; ['t', 'd', 'h'].forEach(k => { if(!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {}; }); return m; }
 function syncList(s, c){ if(c === 'nbn') return nbEnsure(s).notes; if(c === 'nbf') return nbEnsure(s).folders; if(!Array.isArray(s[c])) s[c] = []; return s[c]; }
@@ -11975,7 +12029,7 @@ function applyImport2(mode){
   if(mode === 'replace'){
     const keep = state.lastBackup, lic = state.license, prefs = state.prefs, mname = state.myName, mme = state.me;
     try{ window.ppDb.brSet(JSON.stringify(state)); }catch(e){}
-    state = {v:1, catalog:ns.catalog || [], track:ns.track || [], trackCats:ns.trackCats || [], places:ns.places || [], shop:ns.shop || [], coupons:ns.coupons || [], shopMemo:ns.shopMemo || {}, mout:ns.mout || {}, projects:ns.projects, tools:ns.tools, toolbox:ns.toolbox || [], orgInfo:ns.orgInfo || {name:'', logo:''}, series:ns.series, bringTemplate:ns.bringTemplate, templates:ns.templates || [], contacts:ns.contacts || [], groups:ns.groups || [], rooms:ns.rooms || [], lib:ns.lib || [], todo:ns.todo || [], routines:ns.routines || [], ledger:ns.ledger || [], budgets:ns.budgets || [], invoices:ns.invoices || [], books:ns.books || [], worth:ns.worth || [], timelog:ns.timelog || [], release:ns.release, nb:ns.nb, selected:ns.selected, lastBackup:keep, lines:ns.lines && ns.lines.length ? ns.lines : defaultLines(), letters:ns.letters || [], lsent:ns.lsent || [], heads:ns.heads || [], dviews:layKeep() && state.dviews && state.dviews.length ? state.dviews : (ns.dviews && ns.dviews.length ? ns.dviews : (state.dviews || [])), layout:Object.keys(ns.layout || {}).length ? Object.assign({}, layAll(), layShared(ns.layout)) : (state.layout || layAll())};
+    state = {v:1, catalog:ns.catalog || [], track:ns.track || [], trackCats:ns.trackCats || [], places:ns.places || [], shop:ns.shop || [], goals:goalNorm(ns.goals), coupons:ns.coupons || [], shopMemo:ns.shopMemo || {}, mout:ns.mout || {}, projects:ns.projects, tools:ns.tools, toolbox:ns.toolbox || [], orgInfo:ns.orgInfo || {name:'', logo:''}, series:ns.series, bringTemplate:ns.bringTemplate, templates:ns.templates || [], contacts:ns.contacts || [], groups:ns.groups || [], rooms:ns.rooms || [], lib:ns.lib || [], todo:ns.todo || [], routines:ns.routines || [], ledger:ns.ledger || [], budgets:ns.budgets || [], invoices:ns.invoices || [], books:ns.books || [], worth:ns.worth || [], timelog:ns.timelog || [], release:ns.release, nb:ns.nb, selected:ns.selected, lastBackup:keep, lines:ns.lines && ns.lines.length ? ns.lines : defaultLines(), letters:ns.letters || [], lsent:ns.lsent || [], heads:ns.heads || [], dviews:layKeep() && state.dviews && state.dviews.length ? state.dviews : (ns.dviews && ns.dviews.length ? ns.dviews : (state.dviews || [])), layout:Object.keys(ns.layout || {}).length ? Object.assign({}, layAll(), layShared(ns.layout)) : (state.layout || layAll())};
     nbRestoreImages(ns, true); syncAdopt(ns.sync); dvOrgTake(ns.dviews);
     if(lic) state.license = lic;
     if(prefs) state.prefs = prefs;
@@ -11993,7 +12047,7 @@ function applyImport2(mode){
     { const lsid = new Set(lsRecords().map(x => x.id)); state.lsent = lsRecords().concat((ns.lsent || []).filter(x => !lsid.has(x.id))).slice(0, 300); }
     { const lid = new Set((state.letters || []).map(x => x.id)); state.letters = (state.letters || []).concat((ns.letters || []).filter(x => !lid.has(x.id))).slice(0, 300);
       { const cid3 = new Set((state.coupons || []).map(x => x.id)); state.coupons = (state.coupons || []).concat((ns.coupons || []).filter(x => !cid3.has(x.id))).slice(0, 200); state.shopMemo = Object.assign({}, ns.shopMemo || {}, state.shopMemo || {}); state.mout = moutNorm(Object.assign({}, ns.mout || {}, state.mout || {}));
-      const sid2 = new Set((state.shop || []).map(x => x.id)); state.shop = (state.shop || []).concat((ns.shop || []).filter(x => !sid2.has(x.id))).slice(0, 30);
+      const sid2 = new Set((state.shop || []).map(x => x.id)); state.shop = (state.shop || []).concat((ns.shop || []).filter(x => !sid2.has(x.id))).slice(0, 30); { const gi = new Set(goalList().map(x => x.id)); state.goals = goalNorm(goalList().concat(goalNorm(ns.goals).filter(x => !gi.has(x.id)))); }
       { const have = new Set((state.trackCats || []).map(c => c.id)); state.trackCats = trkCatNorm((state.trackCats || []).concat((ns.trackCats || []).filter(c => !have.has(c.id)))); } const tid2 = new Set((state.track || []).map(x => x.id)); state.track = (state.track || []).concat((ns.track || []).filter(x => !tid2.has(x.id))).slice(0, 500); const pid2 = new Set((state.places || []).map(x => x.id)); state.places = (state.places || []).concat((ns.places || []).filter(x => !pid2.has(x.id))).slice(0, 300); }
       { const cid = new Set((state.catalog || []).map(x => x.id)); state.catalog = (state.catalog || []).concat((ns.catalog || []).filter(x => !cid.has(x.id))).slice(0, 1000); }
       const hid = new Set((state.heads || []).map(x => x.id)), hasOff = (state.heads || []).some(x => x.official); state.heads = (state.heads || []).concat((ns.heads || []).filter(x => !hid.has(x.id)).map(x => { if(hasOff) delete x.official; return x; })).slice(0, 12);
@@ -16578,6 +16632,196 @@ function fbMail(){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="fb-open"]'); if(b){ e.stopPropagation(); fbMail(); } }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="bk-restore-pick"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const f = document.getElementById('bkfile'); if(f){ f.value = ''; f.click(); } }, true);
 const SN_PIN = {day:'day', cal:'cal', proj:'l-project', con:'l-contact', let:'l-letter', tbx:'toolbox', fin:'l-fin', cat:'l-cat', meet:'l-room', src:'l-lib', nb:'l-note', calc:'calc', srch:'search', ser:'l-series'};
+/* ---------- Goal tracker (3.337): one personal goal with daily numbers, food totals and AI nutrition ---------- */
+const GL_D = /^\d{4}-\d{2}-\d{2}$/;
+const GL_NK = [['cal', 'Calories', 'kcal'], ['p', 'Protein', 'g'], ['c', 'Carbs', 'g'], ['f', 'Fat', 'g'], ['fi', 'Fiber', 'g'], ['su', 'Sugar', 'g'], ['na', 'Sodium', 'mg']];
+const GL_MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Drink'];
+const glN = v => { if(v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+const glS = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+const glT = (v, n) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, n);
+const glF = n => n == null ? '' : String(Math.round(n * 10) / 10);
+const glR = n => n == null ? '' : String(Math.round(n));
+const glD = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const glAdd = (s, n) => { const d = glD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const glShort = s => glD(s).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+function goalNorm(a){
+  const seen = new Set();
+  return (Array.isArray(a) ? a : []).slice(0, 20).map(x => {
+    x = x && typeof x === 'object' ? x : {}; const name = glS(x.name, 60); if(!name) return null;
+    let id = typeof x.id === 'string' && x.id ? x.id.slice(0, 40) : uid(); while(seen.has(id)) id = uid(); seen.add(id);
+    const by = new Map();
+    (Array.isArray(x.entries) ? x.entries : []).slice(0, 1500).forEach(e => { e = e && typeof e === 'object' ? e : {}; if(!GL_D.test(e.d || '')) return; by.set(e.d, {d:e.d, w:glN(e.w), st:glN(e.st), mn:glN(e.mn), wt:glS(e.wt, 80), wa:glN(e.wa), fe:glS(e.fe, 160)}); });
+    const fs = new Set();
+    const foods = (Array.isArray(x.foods) ? x.foods : []).slice(0, 4000).map(f => { f = f && typeof f === 'object' ? f : {}; if(!GL_D.test(f.d || '')) return null; const tx = glT(f.tx, 400); if(!tx) return null; let fid = typeof f.id === 'string' && f.id ? f.id.slice(0, 40) : uid(); while(fs.has(fid)) fid = uid(); fs.add(fid);
+      const o = {id:fid, d:f.d, m:GL_MEALS.includes(f.m) ? f.m : 'Snack', tx}; GL_NK.forEach(k => { o[k[0]] = glN(f[k[0]]); }); return o; }).filter(Boolean);
+    const notes = (Array.isArray(x.notes) ? x.notes : []).slice(0, 12).map(n => { n = n && typeof n === 'object' ? n : {}; const tx = glT(n.tx, 1500); return tx && GL_D.test(n.d || '') ? {d:n.d, tx} : null; }).filter(Boolean);
+    return {id, name, unit:glS(x.unit, 12) || 'lb', start:glN(x.start), target:glN(x.target), sdate:GL_D.test(x.sdate || '') ? x.sdate : '', edate:GL_D.test(x.edate || '') ? x.edate : '', steps:glN(x.steps), mins:glN(x.mins), cal:glN(x.cal), entries:[...by.values()].sort((p, q) => p.d < q.d ? -1 : 1), foods, notes};
+  }).filter(Boolean);
+}
+const glOk = new WeakSet();
+const goalList = () => { if(!Array.isArray(state.goals) || !glOk.has(state.goals)){ state.goals = goalNorm(state.goals); glOk.add(state.goals); } return state.goals; };
+const goalCur = () => { const L = goalList(); return L.find(g => g.id === ui.goal) || L[0] || null; };
+function goalStats(g){
+  const t0 = ymd(today()), W = g.entries.filter(e => e.w != null), last = W.length ? W[W.length - 1] : null, cur = last ? last.w : g.start, st = {cur, last, t0};
+  if(g.start != null && g.target != null && cur != null){ const span = g.start - g.target; st.down = span > 0; st.togo = Math.abs(cur - g.target); st.reached = span === 0 ? true : (st.down ? cur <= g.target : cur >= g.target); st.pct = st.reached ? 100 : Math.max(0, Math.min(100, Math.round(((g.start - cur) / span) * 100))); }
+  if(g.edate) st.days = Math.round((glD(g.edate) - glD(t0)) / 86400000);
+  if(st.days > 0 && st.togo != null && !st.reached) st.perWeek = st.togo / (st.days / 7);
+  return st;
+}
+function goalSum(foods){
+  const o = {n:foods.length, miss:0, days:new Set()}; GL_NK.forEach(k => { o[k[0]] = 0; });
+  foods.forEach(f => { o.days.add(f.d); let any = false; GL_NK.forEach(k => { if(f[k[0]] != null){ o[k[0]] += f[k[0]]; any = true; } }); if(!any) o.miss++; });
+  o.days = o.days.size; return o;
+}
+function goalRange(per){
+  const t0 = ymd(today());
+  if(per === 'week') return [glAdd(t0, -6), t0, 'the last 7 days'];
+  if(per === 'month') return [t0.slice(0, 8) + '01', t0, 'this month so far'];
+  return [t0, t0, 'today'];
+}
+const goalFoods = (g, a, b) => g.foods.filter(f => f.d >= a && f.d <= b);
+function goalChart(g){
+  const W = g.entries.filter(e => e.w != null); if(!W.length && g.start == null) return '';
+  const t0 = ymd(today()); let sd = g.sdate || (W.length ? W[0].d : t0); if(W.length && W[0].d < sd) sd = W[0].d;
+  let ed = g.edate || (W.length ? W[W.length - 1].d : sd); if(W.length && W[W.length - 1].d > ed) ed = W[W.length - 1].d; if(ed <= sd) ed = glAdd(sd, 7);
+  const x0 = glD(sd).getTime(), x1 = glD(ed).getTime(), vals = W.map(e => e.w).concat([g.start, g.target].filter(v => v != null));
+  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if(hi - lo < 2){ lo -= 1; hi += 1; } const pd = (hi - lo) * .12; lo -= pd; hi += pd;
+  const Wd = 640, H = 230, L = 48, R = 14, T = 14, B = 30, X = t => L + (t - x0) / (x1 - x0 || 1) * (Wd - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let s = `<svg class="gchart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Chart of your ${esc(g.unit)} over time, with a dashed line to your target"><title>Progress toward ${esc(glF(g.target))} ${esc(g.unit)}</title>`;
+  for(let i = 0; i <= 3; i++){ const v = lo + (hi - lo) * i / 3, y = Y(v); s += `<line x1="${L}" x2="${Wd - R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--ink)">${esc(glF(v))}</text>`; }
+  s += `<text x="${L}" y="${H - 8}" font-size="12" fill="var(--ink)">${esc(glShort(sd))}</text><text x="${Wd - R}" y="${H - 8}" text-anchor="end" font-size="12" fill="var(--ink)">${esc(glShort(ed))}</text>`;
+  if(g.start != null && g.target != null) s += `<line x1="${X(x0)}" y1="${Y(g.start)}" x2="${X(x1)}" y2="${Y(g.target)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>`;
+  if(W.length){ s += `<polyline fill="none" stroke="var(--ready)" stroke-width="3" stroke-linejoin="round" points="${W.map(e => X(glD(e.d).getTime()).toFixed(1) + ',' + Y(e.w).toFixed(1)).join(' ')}"/>` + W.map(e => `<circle cx="${X(glD(e.d).getTime()).toFixed(1)}" cy="${Y(e.w).toFixed(1)}" r="4" fill="var(--ready)"><title>${esc(glShort(e.d))}: ${esc(glF(e.w))} ${esc(g.unit)}</title></circle>`).join(''); }
+  return s + '</svg><p class="hint" style="margin:2px 0 0">Solid line: your numbers. Dashed line: the straight path from where you started to your target.</p>';
+}
+function goalTable(g, per){
+  const r = goalRange(per), F = goalFoods(g, r[0], r[1]), S = goalSum(F), cell = (v, k) => v == null ? '' : (k === 'na' || k === 'cal' ? glR(v) : glF(v));
+  const head = '<tr><th scope="col">' + (per === 'day' ? 'Food' : 'Day') + '</th>' + GL_NK.map(k => `<th scope="col">${k[1]}<br><span class="hint" style="margin:0">${k[2]}</span></th>`).join('') + '</tr>';
+  let rows = '';
+  if(per === 'day'){ rows = F.map(f => `<tr><th scope="row" style="font-weight:400">${esc(f.m)}: ${esc(f.tx.split('\n')[0].slice(0, 60))}</th>` + GL_NK.map(k => `<td>${cell(f[k[0]], k[0])}</td>`).join('') + '</tr>').join(''); }
+  else { const days = []; for(let d = r[0]; d <= r[1]; d = glAdd(d, 1)) days.push(d); rows = days.map(d => { const s = goalSum(F.filter(f => f.d === d)); return s.n ? `<tr><th scope="row" style="font-weight:400">${esc(fmtDate(d))}</th>` + GL_NK.map(k => `<td>${s[k[0]] || s.n - s.miss ? cell(s[k[0]], k[0]) : ''}</td>`).join('') + '</tr>' : ''; }).join(''); }
+  const tot = '<tr class="gtot"><th scope="row">Total</th>' + GL_NK.map(k => `<td><b>${cell(S[k[0]], k[0])}</b></td>`).join('') + '</tr>', avg = per === 'day' || !S.days ? '' : '<tr><th scope="row" style="font-weight:400">Average per day logged</th>' + GL_NK.map(k => `<td>${cell(S[k[0]] / S.days, k[0])}</td>`).join('') + '</tr>';
+  return {S, F, r, html:'<div style="overflow-x:auto"><table class="gtab"><thead>' + head + '</thead><tbody>' + rows + tot + avg + '</tbody></table></div>'};
+}
+function goalAiText(g, F, label){
+  if(!F.length) return '';
+  const head = 'Please estimate the nutrition for each food below. Reply with ONLY one JSON object in a code block, with no other text, in exactly this form:\n{"items":[{"id":"abc","cal":0,"p":0,"c":0,"f":0,"fi":0,"su":0,"na":0}],"summary":"two or three sentences"}\n\ncal = calories (kcal). p = protein, c = carbohydrate, f = fat, fi = fiber, su = sugar, all in grams. na = sodium in milligrams. Use whole numbers, and use the same id I give for each food. If I already gave a number for a food, keep it. If an amount is unclear, assume a normal serving and mention that in the summary. In "summary", say what looks good about ' + label + ', what may be missing (for example protein, fiber or vegetables), and one or two simple changes. This is for my own planning and is not medical advice.\n\nFoods:\n';
+  return head + F.map(f => 'id=' + f.id + ' | ' + f.d + ' | ' + f.m + ' | ' + f.tx.replace(/\s*\n\s*/g, '; ') + (GL_NK.some(k => f[k[0]] != null) ? ' | I already know: ' + GL_NK.filter(k => f[k[0]] != null).map(k => k[0] + '=' + f[k[0]]).join(', ') : '')).join('\n');
+}
+function goalAiApply(g, text){
+  let t = String(text || '').replace(/```[a-z]*/gi, ''), obj = null; const a = t.indexOf('{'), b = t.lastIndexOf('}'), a2 = t.indexOf('['), b2 = t.lastIndexOf(']');
+  try{ if(a >= 0 && b > a) obj = JSON.parse(t.slice(a, b + 1)); }catch(e){ obj = null; }
+  if(!obj){ try{ if(a2 >= 0 && b2 > a2) obj = JSON.parse(t.slice(a2, b2 + 1)); }catch(e){ obj = null; } }
+  if(!obj) return {ok:false};
+  const items = Array.isArray(obj) ? obj : (Array.isArray(obj.items) ? obj.items : []), ex = Array.isArray(ui.goalExp) ? ui.goalExp : [];
+  let n = 0;
+  items.forEach((it, i) => { it = it && typeof it === 'object' ? it : {}; let f = g.foods.find(x => x.id === String(it.id || '').trim()); if(!f && items.length === ex.length) f = g.foods.find(x => x.id === ex[i]); if(!f) return; let any = false; GL_NK.forEach(k => { const v = glN(it[k[0]]); if(v != null && f[k[0]] == null){ f[k[0]] = v; any = true; } }); if(any) n++; });
+  const sum = !Array.isArray(obj) && typeof obj.summary === 'string' ? glT(obj.summary, 1500) : '';
+  if(sum){ g.notes.unshift({d:ymd(today()), tx:sum}); g.notes = g.notes.slice(0, 12); }
+  state.goals = goalNorm(state.goals);
+  return {ok:true, n, sum:!!sum, total:items.length};
+}
+function goalHtml(){
+  const back = '<button class="backbtn" data-a="back">Back to main page</button>', L = goalList(), g = goalCur();
+  const intro = '<p class="sub">One goal, a few numbers a day. Write your weight, steps and workout, add what you eat, and watch the totals. Everything stays on this device.</p>';
+  if(!g) return back + '<div class="proj"><header class="phead"><h2>Goal tracker</h2>' + intro + '</header><div class="body"><p class="hint">Start by setting your goal: where you are now, where you want to be, and the date. For a health goal, check your plan with your doctor first.</p><div class="btnrow"><button class="btn" data-a="goal-set">Set up my goal</button></div></div></div>';
+  const st = goalStats(g), t0 = st.t0, per = ui.gper === 'week' || ui.gper === 'month' ? ui.gper : 'day', today1 = g.entries.find(e => e.d === t0);
+  const tiles = L.length > 1 ? '<div class="tiles">' + L.map(x => `<button type="button" class="tile${x.id === g.id ? ' on' : ''}" data-a="goal-open" data-id="${esc(x.id)}"><b>${esc(x.name)}</b></button>`).join('') + '</div>' : '';
+  const stat = (b, s) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
+  let sg = '';
+  if(st.cur != null) sg += stat(glF(st.cur) + ' ' + g.unit, st.last ? 'Latest, ' + glShort(st.last.d) : 'Starting number');
+  if(st.togo != null) sg += stat(st.reached ? 'Reached!' : glF(st.togo) + ' ' + g.unit, st.reached ? 'You are at your target' : 'To go');
+  if(st.days != null) sg += stat(st.days > 0 ? String(st.days) : '0', st.days > 0 ? 'Days left' : 'The finish date has passed');
+  if(st.perWeek != null) sg += stat(glF(st.perWeek) + ' ' + g.unit, 'A week to finish on time');
+  const fast = st.perWeek != null && ((g.unit === 'lb' && st.perWeek > 2) || (g.unit === 'kg' && st.perWeek > 0.9)) && st.down;
+  const prog = `<div class="panel"><h3>${esc(g.name)}</h3>${g.target != null ? `<p class="hint" style="margin:0 0 6px">${st.down ? 'Down' : 'Up'} from ${esc(glF(g.start))} to ${esc(glF(g.target))} ${esc(g.unit)}${g.edate ? ' by ' + esc(fmtDate(g.edate)) : ''}.</p>` : ''}`
+    + (st.pct != null ? `<div class="gbar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress toward your goal"><i style="width:${st.pct}%"></i></div><p class="hint" style="margin:4px 0 0">${st.pct}% of the way</p>` : '') + (sg ? `<div class="gstat">${sg}</div>` : '')
+    + (fast ? '<p class="hint" style="margin:0 0 8px"><b>Note:</b> that pace is faster than the 1 to 2 pounds a week usually advised. Talk with your doctor, or choose a later finish date.</p>' : '')
+    + goalChart(g) + `<div class="btnrow" style="margin:10px 0 0"><button class="btn" data-a="goal-entry">${today1 ? 'Edit today' : 'Add today'}: weight, steps, workout</button><button class="btn ghost" data-a="goal-entry" data-d="pick">Another day</button><button class="btn ghost" data-a="goal-set" data-id="${esc(g.id)}">Edit my goal</button><button class="btn ghost" data-a="goal-new">New goal</button></div></div>`;
+  const dt = goalTable(g, 'day'), dayS = dt.S;
+  const left = g.cal != null ? g.cal - dayS.cal : null;
+  const foodRows = dt.F.map(f => `<div class="grow"><span style="flex:1 1 200px"><b>${esc(f.m)}</b> ${esc(f.tx).replace(/\n/g, '<br>')}</span><span>${f.cal != null ? esc(glR(f.cal)) + ' kcal' : '<span class="hint" style="margin:0">no numbers yet</span>'}</span><button class="btn ghost sm" data-a="goal-food" data-id="${esc(f.id)}">Edit</button></div>`).join('');
+  const food = `<div class="panel"><h3>Food today</h3>` + (dt.F.length ? foodRows + `<p style="margin:10px 0 0"><b>So far today:</b> ${esc(glR(dayS.cal))} kcal` + (g.cal != null ? (left >= 0 ? ', ' + esc(glR(left)) + ' left of your ' + esc(glR(g.cal)) : ', ' + esc(glR(-left)) + ' over your ' + esc(glR(g.cal))) : '') + `. Protein ${esc(glR(dayS.p))} g, carbs ${esc(glR(dayS.c))} g, fat ${esc(glR(dayS.f))} g, fiber ${esc(glR(dayS.fi))} g, sugar ${esc(glR(dayS.su))} g, sodium ${esc(glR(dayS.na))} mg.</p>` + (dayS.miss ? `<p class="hint" style="margin:4px 0 0">${dayS.miss} food${dayS.miss > 1 ? 's have' : ' has'} no numbers yet, so the totals are low. Use Copy for an AI below.</p>` : '') : '<p class="hint">Nothing added today. Add each meal as you eat it and the totals build up through the day.</p>')
+    + '<div class="btnrow" style="margin:10px 0 0"><button class="btn" data-a="goal-food">Add food</button><button class="btn ghost" data-a="goal-food" data-d="pick">Add food for another day</button></div></div>';
+  const pt = goalTable(g, per), ptiles = ['day', 'week', 'month'].map(k => `<button type="button" class="tile${per === k ? ' on' : ''}" data-a="goal-per" data-p="${k}"><b>${k === 'day' ? 'Today' : k === 'week' ? 'This week' : 'This month'}</b><span>${k === 'day' ? 'one day' : k === 'week' ? 'last 7 days' : 'month so far'}</span></button>`).join('');
+  const missN = pt.S.miss;
+  const totals = `<div class="panel"><h3>Nutrition totals</h3><div class="tiles">${ptiles}</div>` + (pt.F.length ? pt.html + `<p class="hint" style="margin:6px 0 0">${pt.S.n} food${pt.S.n === 1 ? '' : 's'} on ${pt.S.days} day${pt.S.days === 1 ? '' : 's'}${missN ? ', ' + missN + ' still without numbers' : ''}.</p>` : '<p class="hint">No food added for this period yet.</p>')
+    + `<div class="btnrow" style="margin:10px 0 0"><button class="btn" data-a="goal-ai"${pt.F.length ? '' : ' disabled'}>Copy for an AI</button><button class="btn ghost" data-a="goal-paste">Paste the AI's answer</button></div><p class="hint" style="margin:6px 0 0">Copy for an AI puts a ready-made request on your clipboard (${missN ? 'only the foods without numbers' : 'all foods in this period'}). Paste it into Claude, ChatGPT or any AI you use. Then copy its reply and press Paste the AI's answer. The numbers fill in by themselves.</p></div>`;
+  const notes = g.notes.length ? `<div class="panel"><h3>What the AI said</h3>` + g.notes.slice(0, 3).map(n => `<p style="margin:0 0 8px"><span class="hint" style="margin:0">${esc(fmtDate(n.d))}</span><br>${esc(n.tx).replace(/\n/g, '<br>')}</p>`).join('') + '<p class="hint" style="margin:0">This is general information for your own planning, not medical advice.</p></div>' : '';
+  const a7 = glAdd(t0, -6), cur7 = g.entries.filter(e => e.d >= a7 && e.d <= t0), prev7 = g.entries.filter(e => e.d >= glAdd(t0, -13) && e.d <= glAdd(t0, -7)), avg = (arr, k) => { const v = arr.filter(e => e[k] != null).map(e => e[k]); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
+  const li = []; const wa = avg(cur7, 'w'), wp = avg(prev7, 'w'); if(wa != null) li.push('Average weight: ' + glF(wa) + ' ' + g.unit + (wp != null ? ' (' + (wa - wp > 0 ? 'up ' : wa - wp < 0 ? 'down ' : 'same, ') + (wa === wp ? '' : glF(Math.abs(wa - wp)) + ' ') + 'from the week before)' : ''));
+  if(g.steps) li.push('Days you reached ' + glR(g.steps) + ' steps: ' + cur7.filter(e => e.st != null && e.st >= g.steps).length + ' of 7'); else if(avg(cur7, 'st') != null) li.push('Average steps: ' + glR(avg(cur7, 'st')));
+  if(g.mins) li.push('Days you reached ' + glR(g.mins) + ' workout minutes: ' + cur7.filter(e => e.mn != null && e.mn >= g.mins).length + ' of 7'); else if(avg(cur7, 'mn') != null) li.push('Average workout minutes: ' + glR(avg(cur7, 'mn')));
+  const wk = `<div class="panel"><h3>Your last 7 days</h3>` + (li.length ? '<ul style="margin:0 0 0 18px">' + li.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="hint">Add a few days of weight, steps or workouts and your week will show here.</p>')
+    + (cur7.length ? '' : '') + '</div>';
+  const rec = g.entries.slice(-14).reverse(), recent = rec.length ? `<div class="panel"><h3>Recent days</h3>` + rec.map(e => `<div class="grow"><b style="flex:0 0 120px">${esc(fmtDate(e.d))}</b><span style="flex:1 1 200px">${[e.w != null ? glF(e.w) + ' ' + g.unit : '', e.st != null ? glR(e.st) + ' steps' : '', e.mn != null ? glR(e.mn) + ' min' + (e.wt ? ' ' + e.wt : '') : (e.wt ? e.wt : ''), e.wa != null ? glR(e.wa) + ' water' : '', e.fe].filter(Boolean).map(esc).join(', ')}</span><button class="btn ghost sm" data-a="goal-entry" data-d="${esc(e.d)}">Edit</button></div>`).join('') + '</div>' : '';
+  return back + `<div class="proj"><header class="phead"><h2>Goal tracker</h2>${intro}</header><div class="body">${tiles}${prog}${food}${totals}${notes}${wk}${recent}<p class="hint">Everything here stays on this device, and goes into a backup only when you save one. Nothing is sent anywhere unless you copy it yourself. This is for your own planning and is not medical advice.</p></div></div>`;
+}
+function goalDayHtml(){
+  const g = goalCur(); if(!g) return ''; const st = goalStats(g), t0 = st.t0, has = g.entries.some(e => e.d === t0), S = goalSum(goalFoods(g, t0, t0));
+  return '<div class="panel"><h3>Goal tracker</h3><p class="hint" style="margin:0 0 8px">' + esc(g.name) + (st.togo != null ? ': ' + (st.reached ? 'goal reached' : esc(glF(st.togo)) + ' ' + esc(g.unit) + ' to go') + (st.days > 0 ? ', ' + st.days + ' days left' : '') : '') + '. ' + (has ? "Today's numbers are saved." : "Today's numbers are not written yet.") + (S.n ? ' Food so far: ' + esc(glR(S.cal)) + ' kcal' + (g.cal != null ? ' of ' + esc(glR(g.cal)) : '') + '.' : '') + '</p><div class="btnrow" style="margin:0"><button class="btn sm" data-a="goal-entry">' + (has ? 'Edit today' : 'Add today') + '</button><button class="btn sm" data-a="goal-food">Add food</button><button class="btn ghost sm" data-a="goal-home">Open</button></div></div>';
+}
+const goalsdlg = document.getElementById('goalsdlg'), goalsform = document.getElementById('goalsform'), goaledlg = document.getElementById('goaledlg'), goaleform = document.getElementById('goaleform'), goalfdlg = document.getElementById('goalfdlg'), goalfform = document.getElementById('goalfform'), goalpdlg = document.getElementById('goalpdlg'), goalpform = document.getElementById('goalpform');
+let goalSCtx = null, goalECtx = null, goalFCtx = null;
+function goalSetOpen(id){
+  const g = id ? goalList().find(x => x.id === id) : null, f = goalsform; goalSCtx = {id:g ? g.id : ''};
+  document.getElementById('goalstitle').textContent = g ? 'Edit my goal' : 'Set up my goal';
+  f.name.value = g ? g.name : 'My weight goal'; f.unit.value = g ? g.unit : 'lb'; f.start.value = g && g.start != null ? g.start : ''; f.target.value = g && g.target != null ? g.target : ''; f.sdate.value = g ? g.sdate : ymd(today()); f.edate.value = g ? g.edate : ''; f.steps.value = g && g.steps != null ? g.steps : ''; f.mins.value = g && g.mins != null ? g.mins : ''; f.cal.value = g && g.cal != null ? g.cal : '';
+  document.getElementById('goalsdel').hidden = !g; goalsdlg.showModal();
+}
+goalsdlg.addEventListener('close', () => {
+  const v = goalsdlg.returnValue; goalsdlg.returnValue = ''; const k = goalSCtx; goalSCtx = null; if(!k) return; const L = goalList(), f = goalsform;
+  if(v === 'delete' && k.id){ const old = JSON.stringify(L); state.goals = L.filter(x => x.id !== k.id); if(ui.goal === k.id) ui.goal = ''; save(); render(true); toast('Goal deleted.', true, () => { state.goals = goalNorm(JSON.parse(old)); save(); render(true); }); return; }
+  if(v !== 'save') return; const name = glS(f.name.value, 60); if(!name) return;
+  let g = k.id ? L.find(x => x.id === k.id) : null; if(!g){ if(L.length >= 20){ toast('That is the limit of 20 goals.'); return; } g = {id:uid(), entries:[], foods:[], notes:[]}; L.push(g); }
+  Object.assign(g, {name, unit:glS(f.unit.value, 12) || 'lb', start:glN(f.start.value), target:glN(f.target.value), sdate:f.sdate.value || ymd(today()), edate:f.edate.value || '', steps:glN(f.steps.value), mins:glN(f.mins.value), cal:glN(f.cal.value)});
+  ui.goal = g.id; state.goals = goalNorm(L); save(); render(true);
+});
+function goalEntryOpen(d){
+  const g = goalCur(); if(!g) return; const f = goaleform, day = GL_D.test(d || '') ? d : ymd(today()), e = g.entries.find(x => x.d === day); goalECtx = {id:g.id, d:e ? day : ''};
+  document.getElementById('goaletitle').textContent = e ? 'Edit this day' : 'Add numbers for a day'; document.getElementById('goalewl').textContent = 'Weight (' + g.unit + ')';
+  f.d.value = day; f.w.value = e && e.w != null ? e.w : ''; f.st.value = e && e.st != null ? e.st : ''; f.mn.value = e && e.mn != null ? e.mn : ''; f.wt.value = e ? e.wt : ''; f.wa.value = e && e.wa != null ? e.wa : ''; f.fe.value = e ? e.fe : '';
+  document.getElementById('goaledel').hidden = !e; goaledlg.showModal();
+}
+goaledlg.addEventListener('close', () => {
+  const v = goaledlg.returnValue; goaledlg.returnValue = ''; const k = goalECtx; goalECtx = null; if(!k) return; const g = goalList().find(x => x.id === k.id); if(!g) return; const f = goaleform;
+  if(v === 'delete'){ const old = JSON.stringify(state.goals); g.entries = g.entries.filter(e => e.d !== k.d); save(); render(true); toast('Day removed.', true, () => { state.goals = goalNorm(JSON.parse(old)); save(); render(true); }); return; }
+  if(v !== 'save') return; const d = f.d.value; if(!GL_D.test(d)) return;
+  const e = {d, w:glN(f.w.value), st:glN(f.st.value), mn:glN(f.mn.value), wt:glS(f.wt.value, 80), wa:glN(f.wa.value), fe:glS(f.fe.value, 160)};
+  if(e.w == null && e.st == null && e.mn == null && !e.wt && e.wa == null && !e.fe){ toast('Nothing to save. Fill in at least one box.'); return; }
+  g.entries = g.entries.filter(x => x.d !== d && x.d !== k.d).concat([e]); state.goals = goalNorm(state.goals); save(); render(true); toast('Saved.', true);
+});
+function goalFoodOpen(id, d){
+  const g = goalCur(); if(!g) return; const f = goalfform, fd = id ? g.foods.find(x => x.id === id) : null; if(id && !fd) return; goalFCtx = {id:g.id, fid:fd ? fd.id : ''};
+  document.getElementById('goalftitle').textContent = fd ? 'Edit this food' : 'Add food';
+  f.d.value = fd ? fd.d : (GL_D.test(d || '') ? d : ymd(today())); const h = new Date().getHours(); f.m.value = fd ? fd.m : (h < 10 ? 'Breakfast' : h < 14 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner'); f.tx.value = fd ? fd.tx : '';
+  GL_NK.forEach(k => { f[k[0]].value = fd && fd[k[0]] != null ? fd[k[0]] : ''; }); document.getElementById('goalfnum').open = !!(fd && GL_NK.some(k => fd[k[0]] != null));
+  document.getElementById('goalfdel').hidden = !fd; goalfdlg.showModal();
+}
+goalfdlg.addEventListener('close', () => {
+  const v = goalfdlg.returnValue; goalfdlg.returnValue = ''; const k = goalFCtx; goalFCtx = null; if(!k) return; const g = goalList().find(x => x.id === k.id); if(!g) return; const f = goalfform;
+  if(v === 'delete' && k.fid){ const old = JSON.stringify(state.goals); g.foods = g.foods.filter(x => x.id !== k.fid); save(); render(true); toast('Food removed.', true, () => { state.goals = goalNorm(JSON.parse(old)); save(); render(true); }); return; }
+  if(v !== 'save') return; const tx = glT(f.tx.value, 400); if(!tx || !GL_D.test(f.d.value)) return;
+  let o = k.fid ? g.foods.find(x => x.id === k.fid) : null; if(!o){ o = {id:uid()}; g.foods.push(o); } Object.assign(o, {d:f.d.value, m:f.m.value, tx}); GL_NK.forEach(n => { o[n[0]] = glN(f[n[0]].value); });
+  state.goals = goalNorm(state.goals); save(); render(true);
+});
+goalpdlg.addEventListener('close', () => {
+  const v = goalpdlg.returnValue; goalpdlg.returnValue = ''; if(v !== 'save') return; const g = goalCur(); if(!g) return; const txt = goalpform.txt.value; goalpform.txt.value = '';
+  const r = goalAiApply(g, txt); if(!r.ok){ toast('I could not read that. Ask the AI: "Please reply again with only the JSON block."'); return; }
+  save(); render(true); toast(r.n ? 'Numbers filled in for ' + r.n + ' food' + (r.n === 1 ? '' : 's') + (r.sum ? ', and the summary is saved.' : '.') : (r.sum ? 'Summary saved. No new numbers were needed.' : 'Nothing new to fill in.'), true);
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a; if(!/^goal-/.test(a)) return;
+  const go = () => { state.listOpen = state.listOpen || {}; state.listOpen._pers = true; ui.meetings = 'goal'; ui.contacts = false; ui.notebook = false; ui.series = null; ui.view = 'detail'; ui.menu = false; render(); const m = document.getElementById('main'); if(m) m.scrollTop = 0; };
+  if(a === 'goal-home') go();
+  else if(a === 'goal-open'){ ui.goal = b.dataset.id; go(); }
+  else if(a === 'goal-set') goalSetOpen(b.dataset.id || '');
+  else if(a === 'goal-new') goalSetOpen('');
+  else if(a === 'goal-entry'){ if(!goalCur()){ goalSetOpen(''); return; } goalEntryOpen(b.dataset.d === 'pick' ? '' : b.dataset.d || ''); }
+  else if(a === 'goal-food'){ if(!goalCur()){ goalSetOpen(''); return; } goalFoodOpen(b.dataset.id || '', b.dataset.d === 'pick' ? '' : ''); }
+  else if(a === 'goal-per'){ ui.gper = b.dataset.p; render(true); }
+  else if(a === 'goal-ai'){ const g = goalCur(); if(!g) return; const per = ui.gper === 'week' || ui.gper === 'month' ? ui.gper : 'day', r = goalRange(per); let F = goalFoods(g, r[0], r[1]); const miss = F.filter(f => !GL_NK.some(k => f[k[0]] != null)); if(miss.length) F = miss; ui.goalExp = F.map(f => f.id); const t = goalAiText(g, F, r[2]); if(!t){ toast('No food to copy for this period yet.'); return; } copyText(t, 'Copied ' + F.length + ' food' + (F.length === 1 ? '' : 's') + '. Paste it into your AI, then come back and press Paste the AI\'s answer.'); }
+  else if(a === 'goal-paste'){ goalpform.txt.value = ''; goalpdlg.showModal(); }
+});
 const SN_SUB = {'jr-today':['journal', 'Journal'], 'trk-home':['l-track', 'Things I Track'], 'shp-home':['shop', 'Shopping']};
 function snPins(){ Object.keys(SN_SUB).forEach(a => { const b = document.querySelector('.snav button[data-a="' + a + '"]'); if(!b || b.querySelector('.snpin')) return; const sp = document.createElement('span'); sp.className = 'snpin'; sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.dataset.a = 'pn-open'; sp.dataset.k = SN_SUB[a][0]; sp.dataset.ref = ''; sp.title = 'Pin ' + SN_SUB[a][1] + ' to the side'; sp.setAttribute('aria-label', sp.title); sp.textContent = '\u{1F4CC}'; b.appendChild(sp); });
   NAV_ITEMS.forEach(it => { const k = SN_PIN[it[0]]; if(!k) return; let b = document.querySelector('.snav ' + it[1]); if(b && !b.matches('button')) b = b.querySelector('button.nav'); if(!b || b.querySelector('.snpin')) return; const sp = document.createElement('span'); sp.className = 'snpin'; sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.dataset.a = 'pn-open'; sp.dataset.k = k; sp.dataset.ref = ''; sp.title = 'Pin ' + it[2] + ' to the side'; sp.setAttribute('aria-label', 'Pin ' + it[2] + ' to the side'); sp.textContent = '\u{1F4CC}'; b.appendChild(sp); }); try{ snPinSync(); }catch(e){} }
@@ -18644,7 +18888,7 @@ const PRESETS = [
   {id:'pastor', giv:'don', look:'sepia', wall:'glow', name:'Pastor or ministry leader', blurb:'Messages, visits and people to follow up. Message notes and Illustrations folders, a "Before I speak" routine.', show:['dc', 'nt', 'mt', 'ct'], folders:['Message notes', 'Illustrations'], extras:['con', 'let', 'src', 'meet'], rt:{name:'Before I speak', items:['Pray', 'Review my notes', 'Music, slides and sound checked', 'Room set up and greeters ready']}, rt2:{name:'Care and visits this week', items:['Names on my list for the week', 'Visits and calls scheduled', 'Cards or calls made', 'Notes written after each visit']}},
   {id:'nonprofit', giv:'don', look:'corporate', wall:'glow', name:'Non-profit or ministry', blurb:'Events, newsletters, donors and letters. Meeting notes and Ideas folders.', show:['dc', 'mt', 'ct', 'fn'], folders:['Meeting notes', 'Ideas'], extras:['con', 'let', 'fin', 'meet'], rt:{name:'Start of the day', items:['Check messages', 'Call or write one person', 'Look at new gifts and pledges', 'Review who is coming today', 'Update the supporter notes']}, rt2:{name:'Before an event', items:['Venue, permits and setup confirmed', 'Volunteers assigned and reminded', 'Sign-in sheet and signs ready', 'Thank-you plan for donors ready']}},
   {id:'counselor', giv:'pay', look:'sepia', wall:'retreat', name:'Counselor or coach', blurb:'Planning and scheduling around your sessions. Session prep and Workshop notes folders, with the Journal panel. Keep confidential client records in a system built for them.', show:['dc', 'jr', 'mt', 'nt'], folders:['Session prep', 'Workshop notes', 'Journal'], extras:['con', 'meet', 'src'], rt:{name:'Before the day starts', items:['Look at today\'s schedule', 'Prepare the room and the materials', 'Review notes for the first client', 'Forms and consents ready']}, rt2:{name:'End of the day', items:['Session notes finished', 'Files and devices locked', 'Referrals and follow-ups sent', 'Tomorrow\'s schedule confirmed']}},
-  {id:'personal', giv:'gift', dir:'out', look:'sepia', wall:'home', name:'Personal or family', blurb:'Your own to-dos, appointments, medicines, vehicles and emergency kit. Track what you give and keep receipts for your taxes.', show:['dc', 'nt', 'fn', 'ow'], folders:['Ideas', 'Family'], extras:['con', 'fin', 'pers'], rt:{name:'Start of the day', items:['Check messages', 'Plan the top three things', 'Look at the calendar and what is due', 'Do one small thing I have been putting off']}, rt2:{name:'End of the day', items:['Write down what got done', 'Set out what I need tomorrow', 'Put the phone away']}},
+  {id:'personal', giv:'gift', dir:'out', look:'sepia', wall:'home', name:'Personal or family', blurb:'Your own to-dos, appointments, medicines, vehicles and emergency kit. Track what you give and keep receipts for your taxes.', show:['dc', 'nt', 'fn', 'ow', 'gl'], folders:['Ideas', 'Family'], extras:['con', 'fin', 'pers'], rt:{name:'Start of the day', items:['Check messages', 'Plan the top three things', 'Look at the calendar and what is due', 'Do one small thing I have been putting off']}, rt2:{name:'End of the day', items:['Write down what got done', 'Set out what I need tomorrow', 'Put the phone away']}},
   {id:'musician', giv:'pay', look:'midnight', wall:'amp', name:'Musician or band', blurb:'Gigs, rehearsals and releases. Song ideas, Setlists and Gig notes folders, a "Before the gig" routine.', show:['pj', 'mt', 'dc', 'ct'], folders:['Song ideas', 'Setlists', 'Gig notes'], extras:['con', 'ser', 'fin', 'meet'], rt:{name:'Before the gig', items:['Instruments tuned, spare strings and cables packed', 'Setlist shared with the band', 'Load-in time and venue confirmed', 'Sound check time known', 'Spare batteries and picks packed']}, rt2:{name:'After the gig', items:['Gear counted and loaded out', 'Payment collected and noted', 'Thank the venue and the sound person', 'Note what to change in the setlist']}},
   {id:'photographer', giv:'pay', look:'slate', wall:'lens', name:'Photographer', blurb:'Shoots, editing and clients. Shot lists, Client notes and Editing notes folders, a "Before a shoot" routine.', show:['pj', 'mt', 'dc', 'ct'], folders:['Shot lists', 'Client notes', 'Editing notes'], extras:['con', 'ser', 'fin', 'meet'], rt:{name:'Before a shoot', items:['Batteries charged and cards formatted', 'Lenses cleaned and gear packed', 'Shot list and client contact ready', 'Light, weather and location checked', 'Releases or contract with me']}, rt2:{name:'After a shoot', items:['Cards backed up in two places', 'Photos sorted and rated', 'Proofs delivered or scheduled', 'Invoice sent']}},
   {id:'trades', giv:'pay', look:'forest', wall:'workshop', name:'Home service or trades', blurb:'Calls, quotes and repeat customers. Job notes and Estimates folders, a "Before a service call" routine.', show:['dc', 'mt', 'pj', 'ct'], folders:['Job notes', 'Estimates'], extras:['con', 'fin', 'meet'], rt:{name:'Before a service call', items:['Job details and address checked', 'Tools and parts loaded', 'Customer called with my arrival time', 'Estimate and invoice forms ready', 'Truck fueled and safety gear on']}, rt2:{name:'End of a service call', items:['Work area cleaned up', 'Customer walked through the work', 'Before and after photos taken', 'Invoice sent or payment taken', 'Parts used written down']}},
