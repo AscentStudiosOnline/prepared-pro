@@ -7109,7 +7109,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.392';
+const APP_VERSION = '3.393';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -13016,7 +13016,7 @@ function ctGiftsNorm(a){
 const ctMoney = n => Number(n || 0).toLocaleString(undefined, {maximumFractionDigits:2});
 function ctAddDays(d, n){ const x = parseD(d); x.setDate(x.getDate() + n); return ymd(x); }
 /* A date you choose ("contact on this day") wins until you log a contact after the day you chose it; then the regular rhythm takes over. */
-function ctPlan(c){ const n = c && c.nextc; if(!n || !/^\d{4}-\d{2}-\d{2}$/.test(n)) return ''; if(c.lastc && c.nextcAt && c.lastc > c.nextcAt) return ''; return n; }
+function ctPlan(c){ const n = c && c.nextc; if(!n || !/^\d{4}-\d{2}-\d{2}$/.test(n)) return ''; if(c.lastc && ((c.nextcAt && c.lastc > c.nextcAt) || c.lastc >= n)) return ''; return n; }
 function ctNext(c){ const pl = ctPlan(c); if(pl) return pl; const ev = Number(c && c.every) || 0; if(!ev) return ''; return (c.lastc && /^\d{4}-\d{2}-\d{2}$/.test(c.lastc)) ? ctAddDays(c.lastc, ev) : ymd(today()); }
 function ctDue(c){ const n = ctNext(c); return !!n && n <= ymd(today()); }
 
