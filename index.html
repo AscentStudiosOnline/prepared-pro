@@ -7109,7 +7109,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.393';
+const APP_VERSION = '3.394';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8965,7 +8965,7 @@ function normState(raw){
   { const cs = new Set(); contacts.forEach(c => { while(cs.has(c.id)) c.id = uid(); cs.add(c.id); }); }
   const rr = obj(r.release), release = {body:tstr(rr.body, 8000), company:tstr(rr.company, 120), minor:rr.minor !== false};
   const rooms2 = normRooms(r.rooms), groups = normGroups(r.groups, new Set(contacts.map(c => c.id)), new Set(rooms2.map(x => x.id)));
-  const out = {v:1, projects, tools, series, bringTemplate, templates, contacts, groups, rooms:rooms2, dviews:dvNorm(r.dviews), layout:layShared(layNorm(r.layout), true), lines:normLines(r.lines), letters:ltNorm(r.letters), lsent:lsNorm(r.lsent), heads:ltHeadNorm(r.heads), mout:moutNorm(r.mout), catalog:catNorm(r.catalog), trackCats:trkCatNorm(r.trackCats), track:trkNorm(r.track), places:plcNorm(r.places), shop:shopNorm(r.shop), coupons:cpnNorm(r.coupons), shopMemo:memoNorm(r.shopMemo), lib:normLib(r.lib), todo:normTodo(r.todo), routines:rtNorm(r.routines), ledger:ledNorm(r.ledger), budgets:budNorm(r.budgets), invoices:xinvNorm(r.invoices), timelog:tlNorm(r.timelog), books:bkNorm(r.books), worth:wrtNorm(r.worth), release, nb:nbNorm(r.notebook, new Set(projects.map(p => p.id)), new Set((series || []).map(q => q.id))), nbImages:nbNormImages(raw && raw.images), selected:projects[0] ? projects[0].id : null, sync:normSync(r.sync)};
+  const out = {v:1, projects, tools, series, bringTemplate, templates, contacts, groups, rooms:rooms2, dviews:dvNorm(r.dviews), layout:layShared(layNorm(r.layout), true), lines:normLines(r.lines), letters:ltNorm(r.letters), lsent:lsNorm(r.lsent), heads:ltHeadNorm(r.heads), mout:moutNorm(r.mout), catalog:catNorm(r.catalog), trackCats:trkCatNorm(r.trackCats), track:trkNorm(r.track), places:plcNorm(r.places), shop:shopNorm(r.shop), coupons:cpnNorm(r.coupons), shopMemo:memoNorm(r.shopMemo), lib:normLib(r.lib), todo:normTodo(r.todo), routines:rtNorm(r.routines), ledger:ledNorm(r.ledger), budgets:budNorm(r.budgets), invoices:xinvNorm(r.invoices), timelog:tlNorm(r.timelog), books:bkNorm(r.books), worth:wrtNorm(r.worth), goals:goalNorm(r.goals), release, nb:nbNorm(r.notebook, new Set(projects.map(p => p.id)), new Set((series || []).map(q => q.id))), nbImages:nbNormImages(raw && raw.images), selected:projects[0] ? projects[0].id : null, sync:normSync(r.sync)};
   out.toolbox = tbNorm(r.toolbox); out.orgInfo = orgNorm(r.org); out.me = meNorm(r.me); tbMigrate(out); return out;
 }
 let pendingImport = null, pendingEnc = null;
