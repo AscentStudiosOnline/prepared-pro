@@ -964,7 +964,7 @@ table.sgrid{border-collapse:separate;border-spacing:0;min-width:100%}
 .plinks a{color:var(--ready);font-weight:600;overflow-wrap:anywhere}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .moretiles>summary{cursor:pointer;padding:8px 0;min-height:44px}.gscx{overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto}.gtab{min-width:520px}.gdet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.gdet>summary::-webkit-details-marker{display:none}.gdet>summary h3{margin:0}.gdet>summary::after{content:"\25BE";font-size:20px;color:var(--muted)}.gdet:not([open])>summary::after{content:"\25B8"}.gnote{border-top:1px solid var(--line);padding:6px 0}.gnote>summary{cursor:pointer;min-height:36px}.tile.on{background:color-mix(in srgb,var(--ready) 16%,var(--surface));border-color:var(--ready);box-shadow:inset 0 0 0 2px var(--ready)}.tile.on b::before{content:"\2713  ";color:var(--ready)}.gdfold>summary{cursor:pointer;padding:6px 0}.gdfold>summary b{font-family:inherit}
-.gdone{color:var(--ready)}.chol{display:block;font-size:11px;font-style:italic;color:var(--muted);line-height:1.2;max-height:2.4em;overflow:hidden;margin-bottom:2px}.calholl{margin:0 0 4px;font-style:italic}.calhol{display:inline-flex;align-items:center;gap:8px;font-size:15px;margin:6px 0 2px;cursor:pointer}.calhol input{width:20px;height:20px}
+.gdone{color:var(--ready)}.chol{display:block;font-size:11px;font-style:italic;color:var(--muted);line-height:1.2;max-height:2.4em;overflow:hidden;margin-bottom:2px}.calholl{margin:0 0 4px;font-style:italic}.calhol{display:inline-flex;align-items:center;gap:8px;font-size:15px;margin:6px 0 2px;cursor:pointer}.calhol input{width:20px;height:20px}.calholm{margin:2px 0 4px}.calholm summary{cursor:pointer;font-size:15px;margin:4px 0}.calholm .calhol{display:flex;margin:4px 0 4px 6px}
 .gbots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gbtn{background:none;border:0;padding:2px;margin:0;cursor:pointer;border-radius:8px;line-height:0;font:inherit}.gbtn:hover{background:rgba(93,177,230,.15)}.gbtn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.gbot{width:32px;height:56px;color:var(--muted)}.gbot path.bd{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.gbot.on path.bd{fill:#5db1e6;stroke:#2f7fb8}.gbot.on rect{fill:#2f7fb8}.gbot rect{fill:currentColor}
 .gbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.gbar>i{display:block;height:100%;background:var(--ready)}
 .gchart{width:100%;height:auto;display:block;margin-top:8px}
@@ -7118,7 +7118,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.396';
+const APP_VERSION = '3.397';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -7890,9 +7890,80 @@ function usHolidays(Y){
   m[d(10, nth(10, 1, 2))] = 'Columbus Day'; m[d(11, 11)] = 'Veterans Day'; m[d(11, nth(11, 4, 4))] = 'Thanksgiving'; m[d(12, 25)] = 'Christmas Day';
   return calHolCache[Y] = m;
 }
-const calHol = ds => calHolOn ? (usHolidays(+ds.slice(0, 4))[ds] || '') : '';
-const calHolBox = () => '<label class="calhol"><input type="checkbox" data-a="cal-hol"' + (calHolOn ? ' checked' : '') + '> Show US holidays</label>';
 document.addEventListener('change', e => { const b = e.target.closest && e.target.closest('[data-a="cal-hol"]'); if(!b) return; calHolOn = !!b.checked; try{ localStorage.setItem('pp.calhol', calHolOn ? '1' : '0'); }catch(x){} calRender(); });
+/* More holiday sets (3.397): each has its own tick box and is off until ticked. All are worked out from rules or from the browser's own Hebrew and Islamic calendars, so there is no yearly list to update. Display only. */
+const CAL_HOLX = [['ca', 'Canadian', 'Canada'], ['uk', 'UK', 'United Kingdom (England and Wales)'], ['il', 'Jewish', 'Israel and Jewish holidays'], ['xn', 'Christian', 'Christian holidays'], ['mu', 'Islamic', 'Islamic holidays (a day may differ with the moon)']];
+let calHolSets = {}; try{ const o = JSON.parse(localStorage.getItem('pp.calhol2') || '{}'); if(o && typeof o === 'object') CAL_HOLX.forEach(x => { if(o[x[0]] === true) calHolSets[x[0]] = true; }); }catch(e){}
+const calHolXCache = {};
+function calEaster(Y){ const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), t = h + l - 7 * m + 114; return new Date(Y, Math.floor(t / 31) - 1, (t % 31) + 1); }
+function calCalMap(Y, cal, from, to){
+  /* Gregorian date -> {m: month, d: day} in another calendar, from Dec 1 of the year before to Jan 31 of the year after */
+  const out = {};
+  try{
+    const f = new Intl.DateTimeFormat('en-u-ca-' + cal, {day:'numeric', month: cal === 'hebrew' ? 'long' : 'numeric'});
+    if(f.resolvedOptions().calendar !== cal) return null;
+    for(let dt = new Date(Y - 1, 11, 1); dt <= new Date(Y + 1, 0, 31); dt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1)){
+      const p = f.formatToParts(dt), m = p.find(x => x.type === 'month'), d = p.find(x => x.type === 'day'); if(!m || !d) return null;
+      out[ymd(dt)] = {m: cal === 'hebrew' ? m.value : +m.value, d: +d.value, w: dt.getDay(), dt};
+    }
+  }catch(e){ return null; }
+  return out;
+}
+function calHolX(set, Y){
+  const key = set + Y; if(calHolXCache[key]) return calHolXCache[key];
+  const m = {}, add = (dt, n) => { const k = ymd(dt); (m[k] = m[k] || []).push(n); }, D = (mo, da) => new Date(Y, mo - 1, da), plus = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+  const nth = (mo, wd, n) => { const f = new Date(Y, mo - 1, 1).getDay(); return D(mo, 1 + ((wd - f + 7) % 7) + (n - 1) * 7); };
+  const last = (mo, wd) => { const dim = new Date(Y, mo, 0).getDate(), l = new Date(Y, mo - 1, dim).getDay(); return D(mo, dim - ((l - wd + 7) % 7)); };
+  const E = calEaster(Y);
+  if(set === 'ca'){
+    add(D(1, 1), "New Year's Day"); add(plus(E, -2), 'Good Friday'); add(D(5, 24 - ((new Date(Y, 4, 24).getDay() + 6) % 7)), 'Victoria Day'); add(D(7, 1), 'Canada Day');
+    add(nth(8, 1, 1), 'Civic Holiday (most provinces)'); add(nth(9, 1, 1), 'Labour Day'); if(Y >= 2021) add(D(9, 30), 'National Day for Truth and Reconciliation');
+    add(nth(10, 1, 2), 'Thanksgiving'); add(D(11, 11), 'Remembrance Day'); add(D(12, 25), 'Christmas Day'); add(D(12, 26), 'Boxing Day');
+    add(nth(5, 0, 2), "Mother's Day"); add(nth(6, 0, 3), "Father's Day");
+  }else if(set === 'uk'){
+    add(D(1, 1), "New Year's Day"); add(plus(E, -2), 'Good Friday'); add(plus(E, 1), 'Easter Monday'); add(nth(5, 1, 1), 'Early May bank holiday'); add(last(5, 1), 'Spring bank holiday'); add(last(8, 1), 'Summer bank holiday');
+    add(plus(E, -21), 'Mothering Sunday'); add(nth(6, 0, 3), "Father's Day"); add(nth(11, 0, 2), 'Remembrance Sunday'); add(D(12, 25), 'Christmas Day'); add(D(12, 26), 'Boxing Day');
+  }else if(set === 'xn'){
+    add(D(1, 6), 'Epiphany'); add(plus(E, -46), 'Ash Wednesday'); add(plus(E, -7), 'Palm Sunday'); add(plus(E, -3), 'Maundy Thursday'); add(plus(E, -2), 'Good Friday'); add(plus(E, -1), 'Holy Saturday');
+    add(E, 'Easter Sunday'); add(plus(E, 39), 'Ascension Day'); add(plus(E, 49), 'Pentecost'); add(D(11, 1), "All Saints' Day");
+    { const c = D(12, 25), s = plus(c, -(c.getDay() || 7)); add(plus(s, -21), 'First Sunday of Advent'); } add(D(12, 24), 'Christmas Eve'); add(D(12, 25), 'Christmas Day');
+  }else if(set === 'il'){
+    const H = calCalMap(Y, 'hebrew'); if(H){
+      const ks = Object.keys(H), at = (mn, d) => ks.filter(k => H[k].m === mn && H[k].d === d && +k.slice(0, 4) === Y);
+      const adar = mn => mn === 'Adar II' || mn === 'Adar';
+      ks.forEach(k => { if(+k.slice(0, 4) !== Y) return; const h = H[k], mn = h.m, d = h.d, w = h.w;
+        if(mn === 'Tishri'){ if(d === 1) add(h.dt, 'Rosh Hashanah'); else if(d === 2) add(h.dt, 'Rosh Hashanah, day 2'); else if(d === 10) add(h.dt, 'Yom Kippur'); else if(d === 15) add(h.dt, 'Sukkot begins'); else if(d > 15 && d < 22) add(h.dt, d === 21 ? 'Hoshana Rabbah' : 'Sukkot'); else if(d === 22) add(h.dt, 'Shemini Atzeret and Simchat Torah'); }
+        else if(mn === 'Kislev' && d === 25) add(h.dt, 'Hanukkah begins (first day)');
+        else if(mn === 'Shevat' && d === 15) add(h.dt, 'Tu BiShvat');
+        else if(adar(mn) && d === 14) add(h.dt, 'Purim');
+        else if(mn === 'Nisan'){ if(d === 15) add(h.dt, 'Passover begins'); else if(d > 15 && d < 21) add(h.dt, 'Passover'); else if(d === 21) add(h.dt, 'Passover ends'); else if((d === 27 && w >= 1 && w <= 4) || (d === 26 && w === 4) || (d === 28 && w === 1)) add(h.dt, 'Yom HaShoah'); }
+        else if(mn === 'Iyar'){ if(d === 18) add(h.dt, "Lag BaOmer"); else if(d === 28) add(h.dt, 'Yom Yerushalayim');
+          else if((d === 5 && w >= 2 && w <= 4) || (d === 4 && w === 4) || (d === 3 && w === 4) || (d === 6 && w === 2)){ add(h.dt, 'Yom HaAtzmaut (Israel Independence Day)'); add(plus(h.dt, -1), 'Yom HaZikaron (Remembrance Day)'); } }
+        else if(mn === 'Sivan' && d === 6) add(h.dt, 'Shavuot');
+        else if(mn === 'Av' && ((d === 9 && w !== 6) || (d === 10 && w === 0))) add(h.dt, "Tisha B'Av");
+      });
+      /* Hanukkah: eight days from 25 Kislev (including the start that can fall in the last days of the year before) */
+      Object.keys(H).filter(k => H[k].m === 'Kislev' && H[k].d === 25).forEach(k => { for(let i = 1; i < 8; i++){ const dt = plus(H[k].dt, i); if(dt.getFullYear() === Y) add(dt, 'Hanukkah, day ' + (i + 1)); } });
+    }
+  }else if(set === 'mu'){
+    const I = calCalMap(Y, 'islamic-umalqura'); if(I){
+      const N = {'1-1':'Islamic New Year', '1-10':'Ashura', '3-12':'Mawlid (birthday of the Prophet)', '7-27':"Isra and Mi'raj", '9-1':'Ramadan begins', '9-27':'Laylat al-Qadr', '10-1':'Eid al-Fitr', '12-9':'Day of Arafah', '12-10':'Eid al-Adha'};
+      Object.keys(I).forEach(k => { if(+k.slice(0, 4) !== Y) return; const n = N[I[k].m + '-' + I[k].d]; if(n) add(I[k].dt, n); });
+    }
+  }
+  return calHolXCache[key] = m;
+}
+function calHolList(ds){
+  const Y = +ds.slice(0, 4), out = [];
+  if(calHolOn){ const n = usHolidays(Y)[ds]; if(n) out.push([n, 'US']); }
+  CAL_HOLX.forEach(x => { if(!calHolSets[x[0]]) return; let L = []; try{ L = calHolX(x[0], Y)[ds] || []; }catch(e){} L.forEach(n => { if(!out.some(o => o[0] === n)) out.push([n, x[1]]); }); });
+  return out;
+}
+const calHol = ds => calHolList(ds).map(x => x[0]).join(', ');
+const calHolTag = ds => calHolList(ds).map(x => esc(x[0]) + ' (' + x[1] + ' holiday)').join('; ');
+const calHolBox = () => '<label class="calhol"><input type="checkbox" data-a="cal-hol"' + (calHolOn ? ' checked' : '') + '> Show US holidays</label>'
+  + '<details class="calholm"' + (CAL_HOLX.some(x => calHolSets[x[0]]) ? ' open' : '') + '><summary>More holidays</summary>' + CAL_HOLX.map(x => '<label class="calhol"><input type="checkbox" data-a="cal-holx" data-k="' + x[0] + '"' + (calHolSets[x[0]] ? ' checked' : '') + '> ' + esc(x[2]) + '</label>').join('') + '</details>';
+document.addEventListener('change', e => { const b = e.target.closest && e.target.closest('[data-a="cal-holx"]'); if(!b) return; if(b.checked) calHolSets[b.dataset.k] = true; else delete calHolSets[b.dataset.k]; try{ localStorage.setItem('pp.calhol2', JSON.stringify(calHolSets)); }catch(x){} calRender(); });
 function calMonthHtml(){
   const [Y, M] = calMon.split('-').map(Number), start = new Date(Y, M - 1, 1).getDay(), dim = new Date(Y, M, 0).getDate(), t0 = ymd(today());
   const by = new Map(); upcoming(Y + '-' + pad(M) + '-' + pad(dim)).forEach(x => { if(!by.has(x.date)) by.set(x.date, []); by.get(x.date).push(x); });
@@ -7918,7 +7989,7 @@ function calMonthHtml(){
   const dayL = calDay ? (by.get(calDay) || []) : [];
   const when = x => (x.time ? fmtTime(x.time) : 'All day') + (daysAway(x.date) < 0 ? ' (overdue)' : '');
   const day = !calDay ? '<p class="hint" style="font-size:15px">Tap a day to see what is on it.</p>'
-    : `<h3 class="grp">${esc(fmtDate(calDay))}${calDay === t0 ? ' (today)' : ''}</h3>` + (calHol(calDay) ? '<p class="hint calholl">' + esc(calHol(calDay)) + ' (US holiday)</p>' : '') + (dayL.length ? dayL.map(x => `<button type="button" class="calrow" data-a="cal-go" data-id="${x.pid}"${x.rid ? ' data-rid="' + esc(x.rid) + '"' : ''}${x.uid && x.uid.indexOf('td-') === 0 ? ' data-tid="' + esc(x.uid.slice(3)) + '"' : ''}${x.kid ? ' data-kid="' + esc(x.kid) + '"' : ''}><b>${priTag(x)}${calWho(x, 20)}${esc(x.title)}</b><span>${esc(when(x))}</span>${x.project ? `<span>${esc(x.project)}</span>` : ''}${x.detail ? `<span>${esc(x.detail)}</span>` : ''}${calPace(x) ? `<span style=\"color:${calPace(x).color};font-weight:600\">${esc(calPace(x).text)}</span>` : ''}</button>${evActHtml(x)}`).join('') : '<p class="hint" style="font-size:15px">Nothing on this day.</p>') + `<div class="btnrow"><button type="button" class="btn ghost sm" data-a="td-appt" data-d="${esc(calDay)}">Add an appointment on this day</button></div>`;
+    : `<h3 class="grp">${esc(fmtDate(calDay))}${calDay === t0 ? ' (today)' : ''}</h3>` + (calHol(calDay) ? '<p class="hint calholl">' + calHolTag(calDay) + '</p>' : '') + (dayL.length ? dayL.map(x => `<button type="button" class="calrow" data-a="cal-go" data-id="${x.pid}"${x.rid ? ' data-rid="' + esc(x.rid) + '"' : ''}${x.uid && x.uid.indexOf('td-') === 0 ? ' data-tid="' + esc(x.uid.slice(3)) + '"' : ''}${x.kid ? ' data-kid="' + esc(x.kid) + '"' : ''}><b>${priTag(x)}${calWho(x, 20)}${esc(x.title)}</b><span>${esc(when(x))}</span>${x.project ? `<span>${esc(x.project)}</span>` : ''}${x.detail ? `<span>${esc(x.detail)}</span>` : ''}${calPace(x) ? `<span style=\"color:${calPace(x).color};font-weight:600\">${esc(calPace(x).text)}</span>` : ''}</button>${evActHtml(x)}`).join('') : '<p class="hint" style="font-size:15px">Nothing on this day.</p>') + `<div class="btnrow"><button type="button" class="btn ghost sm" data-a="td-appt" data-d="${esc(calDay)}">Add an appointment on this day</button></div>`;
   return `<div class="calnav"><button type="button" data-a="cal-mon" data-d="-1" aria-label="Previous month">&#8249;</button><b aria-live="polite">${MONTH_NAMES[M - 1]} ${Y}</b><button type="button" data-a="cal-mon" data-d="1" aria-label="Next month">&#8250;</button><button type="button" data-a="cal-today">Today</button></div>
     <div class="calgrid">${cells}</div>
     <div class="callegend"><span><i class="k-due"></i>Project date</span><span><i class="k-event"></i>Event, shoot or booking</span><span><i class="k-travel"></i>Travel</span></div><div class="callegend" aria-label="What the colors mean"><span><i class="pcl" style="background:var(--behind)"></i>Project behind schedule</span><span><i class="pcl" style="background:var(--started)"></i>Falling behind</span><span><i class="pcl" style="background:var(--ready)"></i>On track or ready</span><span><i class="pcl" style="background:var(--muted)"></i>No date set</span></div><p class="hint" style="margin:0 0 6px">Items that belong to a project take the color of that project's pace. The words are also in each day's list.</p>${day}`;
@@ -7930,7 +8001,7 @@ function calWeekHtml(){
   const sh = ds => { const d = parseD(ds); return MONTH_NAMES[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }, yr = parseD(end).getFullYear();
   const when = x => (x.time ? fmtTime(x.time) + (x.end ? ' to ' + fmtTime(x.end) : '') : 'All day') + (daysAway(x.date) < 0 ? ' (overdue)' : '');
   const body = days.map(ds => { const L = (by.get(ds) || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
-    return `<div class="wkd" data-d="${ds}"><h3 class="grp wkday${ds === t0 ? ' wktoday' : ''}">${esc(fmtDate(ds))}${ds === t0 ? ' (today)' : ''}</h3>` + (calHol(ds) ? '<p class="hint calholl">' + esc(calHol(ds)) + ' (US holiday)</p>' : '') + (L.length ? L.map(x => { const pc = calPace(x);
+    return `<div class="wkd" data-d="${ds}"><h3 class="grp wkday${ds === t0 ? ' wktoday' : ''}">${esc(fmtDate(ds))}${ds === t0 ? ' (today)' : ''}</h3>` + (calHol(ds) ? '<p class="hint calholl">' + calHolTag(ds) + '</p>' : '') + (L.length ? L.map(x => { const pc = calPace(x);
       return `<button type="button" class="calrow${pc ? ' pk' : ''}"${pc ? ` style="--pcc:${pc.color}"` : ''} data-a="cal-go" data-id="${x.pid}"${x.rid ? ' data-rid="' + esc(x.rid) + '"' : ''}${x.uid && x.uid.indexOf('td-') === 0 ? ' data-tid="' + esc(x.uid.slice(3)) + '"' : ''}${x.kid ? ' data-kid="' + esc(x.kid) + '"' : ''}${calMv(x) ? ' data-mv="1"' : ''}><b>${priTag(x)}${calWho(x, 20)}${esc(x.title)}</b><span>${esc(when(x))}</span>${x.project ? `<span>${esc(x.project)}</span>` : ''}${x.detail ? `<span>${esc(x.detail)}</span>` : ''}</button>${evActHtml(x)}`; }).join('') : '<p class="hint wkempty">Nothing scheduled</p>') + '</div>'; }).join('');
   const n = days.reduce((a, ds) => a + (by.get(ds) || []).length, 0);
   return `<div class="calnav"><button type="button" data-a="cal-wk" data-d="-7" aria-label="Previous week">&#8249;</button><b aria-live="polite">${sh(days[0])} to ${sh(end)}, ${yr}</b><button type="button" data-a="cal-wk" data-d="7" aria-label="Next week">&#8250;</button><button type="button" data-a="cal-today">Today</button></div><p class="hint" style="margin:0 0 4px">${n ? n + (n === 1 ? ' item' : ' items') + ' this week' : 'Nothing scheduled this week'}</p>` + body;
@@ -17347,7 +17418,7 @@ goalpdlg.addEventListener('close', () => {
 });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a; if(!/^goal-/.test(a)) return;
   const go = () => { state.listOpen = state.listOpen || {}; state.listOpen._pers = true; ui.meetings = 'goal'; ui.contacts = false; ui.notebook = false; ui.series = null; ui.view = 'detail'; ui.menu = false; render(); const m = document.getElementById('main'); if(m) m.scrollTop = 0; };
-  if(a === 'goal-home') go();
+  if(a === 'goal-home'){ if(e.isTrusted && b.closest('.snav') && window.innerWidth >= 800 && pnMax() >= 1 && pnAdd('goal', '', true)) return; go(); }
   else if(a === 'goal-open'){ ui.goal = b.dataset.id; go(); }
   else if(a === 'goal-set') goalSetOpen(b.dataset.id || '');
   else if(a === 'goal-new') goalSetOpen('');
