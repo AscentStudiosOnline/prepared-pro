@@ -7118,7 +7118,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.400';
+const APP_VERSION = '3.401';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -17418,7 +17418,7 @@ goalpdlg.addEventListener('close', () => {
 });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a; if(!/^goal-/.test(a)) return;
   const go = () => { state.listOpen = state.listOpen || {}; state.listOpen._pers = true; ui.meetings = 'goal'; ui.contacts = false; ui.notebook = false; ui.series = null; ui.view = 'detail'; ui.menu = false; render(); const m = document.getElementById('main'); if(m) m.scrollTop = 0; };
-  if(a === 'goal-home'){ if(e.isTrusted && !b.closest('#panehost, dialog') && window.innerWidth >= 800){ let ok = false, err = ''; try{ ok = pnAdd('goal', '', pnMax() >= 1); }catch(x){ ok = false; err = String((x && x.message) || x).slice(0, 90); } if(ok) return; if(err){ pnl.list = pnl.list.filter(p => p.kind !== 'goal'); pnSave(); try{ panesRender(true); }catch(x){} go(); toast('The side panel could not open (' + err + '). Showing the whole Goal tracker instead.'); return; } } go(); }
+  if(a === 'goal-home'){ go(); }
   else if(a === 'goal-open'){ ui.goal = b.dataset.id; go(); }
   else if(a === 'goal-set') goalSetOpen(b.dataset.id || '');
   else if(a === 'goal-new') goalSetOpen('');
