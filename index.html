@@ -7120,7 +7120,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.402';
+const APP_VERSION = '3.403';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -12346,11 +12346,11 @@ function applyImport2(mode){
   }else{
     const tBefore = (state.templates || []).length;
     const ids = new Set(state.projects.map(p => p.id)), sids = new Set(state.series.map(x => x.id)), tids = new Set(state.tools.map(x => x.id));
-    let added = 0;
+    let added = 0, filled = 0;
     ns.series.forEach(x => { if(!sids.has(x.id)){ state.series.push(x); sids.add(x.id); } });
     ns.tools.forEach(x => { if(!tids.has(x.id)) state.tools.push(x); });
     { const tb = tbList(), tid = new Set(tb.map(x => x.id)), tu = new Set(tb.map(x => tbNrm(x.url)).filter(Boolean)); (ns.toolbox || []).forEach(x => { if(!tid.has(x.id) && !(x.url && tu.has(tbNrm(x.url))) && tb.length < 500){ tb.push(x); tid.add(x.id); } }); tbMigrate(state); }
-    ns.projects.forEach(p => { if(ids.has(p.id)){ fillTimes(state.projects.find(q => q.id === p.id), p, 0); return; } if(p.seriesId && !sids.has(p.seriesId)) p.seriesId = ''; state.projects.push(p); added++; });
+    ns.projects.forEach(p => { if(ids.has(p.id)){ const ex = state.projects.find(q => q.id === p.id); fillTimes(ex, p, 0); if(ex && !ex.due && p.due){ ex.due = p.due; filled++; } if(ex && !ex.aired && p.aired) ex.aired = p.aired; return; } if(p.seriesId && !sids.has(p.seriesId)) p.seriesId = ''; state.projects.push(p); added++; });
     { const lsid = new Set(lsRecords().map(x => x.id)); state.lsent = lsRecords().concat((ns.lsent || []).filter(x => !lsid.has(x.id))).slice(0, 300); }
     { const lid = new Set((state.letters || []).map(x => x.id)); state.letters = (state.letters || []).concat((ns.letters || []).filter(x => !lid.has(x.id))).slice(0, 300);
       { const cid3 = new Set((state.coupons || []).map(x => x.id)); state.coupons = (state.coupons || []).concat((ns.coupons || []).filter(x => !cid3.has(x.id))).slice(0, 200); state.shopMemo = Object.assign({}, ns.shopMemo || {}, state.shopMemo || {}); state.mout = moutNorm(Object.assign({}, ns.mout || {}, state.mout || {}));
