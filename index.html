@@ -5935,7 +5935,7 @@ function openTodo(id, preset){
 }
 function repNextDate(from, r){
   let d = from && /^\d{4}-\d{2}-\d{2}$/.test(from) ? parseD(from) : today(), t0 = today(), i = 0; const dom0 = d.getDate();
-  const step = x => { if(r === 'Every day') x.setDate(x.getDate() + 1); else if(r.indexOf('Weekdays') === 0){ do{ x.setDate(x.getDate() + 1); }while(x.getDay() === 0 || x.getDay() === 6); } else if(r === 'Every week') x.setDate(x.getDate() + 7); else if(r === 'Every 2 weeks') x.setDate(x.getDate() + 14); else if(r === 'Every month'){ x.setDate(1); x.setMonth(x.getMonth() + 1); x.setDate(Math.min(dom0, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); } else x.setDate(x.getDate() + 1); };
+  const step = x => { if(r === 'Every day') x.setDate(x.getDate() + 1); else if(r.indexOf('Weekdays') === 0){ do{ x.setDate(x.getDate() + 1); }while(x.getDay() === 0 || x.getDay() === 6); } else if(r === 'Every week') x.setDate(x.getDate() + 7); else if(r === 'Every 2 weeks') x.setDate(x.getDate() + 14); else if(r === 'Every month'){ x.setDate(1); x.setMonth(x.getMonth() + 1); x.setDate(Math.min(dom0, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); } else if(r === 'Every year'){ const m0 = x.getMonth(); x.setDate(1); x.setFullYear(x.getFullYear() + 1); x.setMonth(m0); x.setDate(Math.min(dom0, new Date(x.getFullYear(), m0 + 1, 0).getDate())); } else x.setDate(x.getDate() + 1); };
   do{ step(d); i++; }while(d <= t0 && i < 800);
   return ymd(d);
 }
@@ -6697,10 +6697,10 @@ function shootDefaults(s){
 }
 
 /* Repeating meetings. Plain hoisted functions so load() can use them early. */
-function repList(){ return ['One time only','Every day','Weekdays (Monday to Friday)','Every week','Every 2 weeks','Every month']; }
+function repList(){ return ['One time only','Every day','Weekdays (Monday to Friday)','Every week','Every 2 weeks','Every month','Every year']; }
 var REPEATS = repList();
 function repOf(i){ return i && REPEATS.indexOf(i.repeat) > 0 ? i.repeat : ''; }
-function repWords(i){ return ({'Every day':'every day','Weekdays (Monday to Friday)':'every weekday','Every week':'every week','Every 2 weeks':'every 2 weeks','Every month':'every month'})[repOf(i)] || ''; }
+function repWords(i){ return ({'Every day':'every day','Weekdays (Monday to Friday)':'every weekday','Every week':'every week','Every 2 weeks':'every 2 weeks','Every month':'every month','Every year':'every year'})[repOf(i)] || ''; }
 function repLine(i){ const w = repWords(i); if(!w) return ''; return 'Repeats ' + w + (i.until && /^\d{4}-\d{2}-\d{2}$/.test(i.until) ? ' until ' + fmtDate(i.until) : ''); }
 function meetOccurs(i, from, to, cap){
   const out = [], okD = d => /^\d{4}-\d{2}-\d{2}$/.test(d || ''); cap = cap || 400;
@@ -6710,6 +6710,10 @@ function meetOccurs(i, from, to, cap){
   const lim = okD(i.until) && i.until < to ? i.until : to, a = i.date.split('-').map(Number), y = a[0], m = a[1], d = a[2];
   if(r === 'Every month'){
     for(let j = 0; j < 1200; j++){ const dt = new Date(y, m - 1 + j, d); if(dt.getDate() !== d) continue; const t = ymd(dt); if(t > lim) break; if(t >= from) out.push(t); if(out.length >= cap) break; }
+    return out;
+  }
+  if(r === 'Every year'){
+    for(let j = 0; j < 200; j++){ const dt = new Date(y + j, m - 1, d); if(dt.getMonth() !== m - 1) continue; const t = ymd(dt); if(t > lim) break; if(t >= from) out.push(t); if(out.length >= cap) break; }
     return out;
   }
   const step = r === 'Every week' ? 7 : r === 'Every 2 weeks' ? 14 : 1;
@@ -6722,7 +6726,7 @@ function meetOccurs(i, from, to, cap){
 }
 function meetRrule(i){
   const r = repOf(i); if(!r) return '';
-  let rule = ({'Every day':'FREQ=DAILY','Weekdays (Monday to Friday)':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','Every week':'FREQ=WEEKLY','Every 2 weeks':'FREQ=WEEKLY;INTERVAL=2','Every month':'FREQ=MONTHLY'})[r];
+  let rule = ({'Every day':'FREQ=DAILY','Weekdays (Monday to Friday)':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','Every week':'FREQ=WEEKLY','Every 2 weeks':'FREQ=WEEKLY;INTERVAL=2','Every month':'FREQ=MONTHLY','Every year':'FREQ=YEARLY'})[r];
   if(i.until && /^\d{4}-\d{2}-\d{2}$/.test(i.until)){ const n = meetOccurs(i, i.date, i.until, 1000).length; if(n) rule += ';COUNT=' + n; }
   return rule;
 }
@@ -7126,7 +7130,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.404';
+const APP_VERSION = '3.405';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
