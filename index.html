@@ -3025,7 +3025,8 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
       <div class="two"><label class="f">Start<input type="time" name="start"></label><label class="f">End<input type="time" name="end"></label></div>
       <label class="f">Who is invited<input name="who" maxlength="200" placeholder="Names or a group, or pick from your contacts below"></label>
       <div id="rmwhopick"></div>
-      <label class="f">Repeats<select name="repeat"><option value="One time only">One time only</option><option value="Every day">Every day</option><option value="Weekdays (Monday to Friday)">Weekdays (Monday to Friday)</option><option value="Every week">Every week</option><option value="Every 2 weeks">Every 2 weeks</option><option value="Every month">Every month</option></select></label>
+      <label class="f">Repeats<select name="repeat"><option value="One time only">One time only</option><option value="Every day">Every day</option><option value="Weekdays (Monday to Friday)">Weekdays (Monday to Friday)</option><option value="Every week">Every week</option><option value="Every 2 weeks">Every 2 weeks</option><option value="Every month">Every month</option><option value="On certain days">On certain days of the week</option></select></label>
+      <fieldset class="f" id="rmdays" hidden style="border:0;padding:0;margin:0"><legend>Which days</legend><div class="btnrow" style="margin:0;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" name="days" value="0"> <span>Sun</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="1"> <span>Mon</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="2"> <span>Tue</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="3"> <span>Wed</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="4"> <span>Thu</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="5"> <span>Fri</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="6"> <span>Sat</span></label></div></fieldset>
       <label class="f">Repeat until (optional)<input type="date" name="until"></label>
     </fieldset>
     <div class="row"><button class="btn danger" id="rmdel" value="delete" formnovalidate type="submit" hidden>Delete</button><button class="btn ghost" id="rmdone" value="done" type="submit" hidden>Mark done</button><span class="spacer"></span><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn" value="save" type="submit">Save</button></div>
@@ -3726,7 +3727,7 @@ function normRooms(a){
     const dOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '', tOk = v => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : '';
     const date = dOk(x.date), place = String(x.place || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200); if(!url && !date && !place) return; const kind = meetKinds().includes(x.kind) ? x.kind : (url ? meetKind(url) : '');
     out.push({id:(typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.id)) ? x.id : uid(), name:name || kind || 'Meeting room', url, kind, pass:String(x.pass || '').trim().slice(0, 60), place, who:String(x.who || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200),
-      date, start:date ? tOk(x.start) : '', end:date ? tOk(x.end) : '', repeat:date && repList().indexOf(x.repeat) > 0 ? x.repeat : '', until:date ? dOk(x.until) : '', nid:(typeof x.nid === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.nid)) ? x.nid : '', aid:(typeof x.aid === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.aid)) ? x.aid : '', done:x.done === true && !!date});
+      date, start:date ? tOk(x.start) : '', end:date ? tOk(x.end) : '', repeat:date && (repList().indexOf(x.repeat) > 0 || (x.repeat === REP_DAYS && repDaysOf(x))) ? x.repeat : '', days:date && x.repeat === REP_DAYS ? repDaysOf(x) : '', until:date ? dOk(x.until) : '', nid:(typeof x.nid === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.nid)) ? x.nid : '', aid:(typeof x.aid === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.aid)) ? x.aid : '', done:x.done === true && !!date});
   }); return out;
 }
 function normWays(a){
@@ -6699,8 +6700,10 @@ function shootDefaults(s){
 /* Repeating meetings. Plain hoisted functions so load() can use them early. */
 function repList(){ return ['One time only','Every day','Weekdays (Monday to Friday)','Every week','Every 2 weeks','Every month','Every year']; }
 var REPEATS = repList();
-function repOf(i){ return i && REPEATS.indexOf(i.repeat) > 0 ? i.repeat : ''; }
-function repWords(i){ return ({'Every day':'every day','Weekdays (Monday to Friday)':'every weekday','Every week':'every week','Every 2 weeks':'every 2 weeks','Every month':'every month','Every year':'every year'})[repOf(i)] || ''; }
+var REP_DAYS = 'On certain days', REP_DN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function repDaysOf(i){ const a = String((i && i.days) == null ? '' : i.days).replace(/[^0-6]/g, '').split('').map(Number); return Array.from(new Set(a)).sort().join(''); }
+function repOf(i){ return i && (REPEATS.indexOf(i.repeat) > 0 || (i.repeat === REP_DAYS && repDaysOf(i))) ? i.repeat : ''; }
+function repWords(i){ if(repOf(i) === REP_DAYS){ const n = repDaysOf(i).split('').map(k => REP_DN[+k]); return 'every ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]); } return ({'Every day':'every day','Weekdays (Monday to Friday)':'every weekday','Every week':'every week','Every 2 weeks':'every 2 weeks','Every month':'every month','Every year':'every year'})[repOf(i)] || ''; }
 function repLine(i){ const w = repWords(i); if(!w) return ''; return 'Repeats ' + w + (i.until && /^\d{4}-\d{2}-\d{2}$/.test(i.until) ? ' until ' + fmtDate(i.until) : ''); }
 function meetOccurs(i, from, to, cap){
   const out = [], okD = d => /^\d{4}-\d{2}-\d{2}$/.test(d || ''); cap = cap || 400;
@@ -6710,6 +6713,11 @@ function meetOccurs(i, from, to, cap){
   const lim = okD(i.until) && i.until < to ? i.until : to, a = i.date.split('-').map(Number), y = a[0], m = a[1], d = a[2];
   if(r === 'Every month'){
     for(let j = 0; j < 1200; j++){ const dt = new Date(y, m - 1 + j, d); if(dt.getDate() !== d) continue; const t = ymd(dt); if(t > lim) break; if(t >= from) out.push(t); if(out.length >= cap) break; }
+    return out;
+  }
+  if(r === REP_DAYS){
+    const set = repDaysOf(i);
+    for(let j = 0; j < 6000; j++){ const dt = new Date(y, m - 1, d + j), t = ymd(dt); if(t > lim) break; if(set.indexOf(String(dt.getDay())) < 0) continue; if(t >= from) out.push(t); if(out.length >= cap) break; }
     return out;
   }
   if(r === 'Every year'){
@@ -6726,6 +6734,7 @@ function meetOccurs(i, from, to, cap){
 }
 function meetRrule(i){
   const r = repOf(i); if(!r) return '';
+  if(r === REP_DAYS){ const code = ['SU','MO','TU','WE','TH','FR','SA']; var rule0 = 'FREQ=WEEKLY;BYDAY=' + repDaysOf(i).split('').map(k => code[+k]).join(','); if(i.until && /^\d{4}-\d{2}-\d{2}$/.test(i.until)){ const n0 = meetOccurs(i, i.date, i.until, 1000).length; if(n0) rule0 += ';COUNT=' + n0; } return rule0; }
   let rule = ({'Every day':'FREQ=DAILY','Weekdays (Monday to Friday)':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','Every week':'FREQ=WEEKLY','Every 2 weeks':'FREQ=WEEKLY;INTERVAL=2','Every month':'FREQ=MONTHLY','Every year':'FREQ=YEARLY'})[r];
   if(i.until && /^\d{4}-\d{2}-\d{2}$/.test(i.until)){ const n = meetOccurs(i, i.date, i.until, 1000).length; if(n) rule += ';COUNT=' + n; }
   return rule;
@@ -7130,7 +7139,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.405';
+const APP_VERSION = '3.406';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -13409,7 +13418,7 @@ function openRoom(id, preUrl, preKind, preDate){
   ctx = {kind:'room', item:r};
   { const db = document.getElementById('rmdone'); if(db){ db.hidden = !(r && r.date && !r.repeat); db.textContent = r && r.done ? 'Mark not done' : 'Mark done'; } }
   document.getElementById('rmtitle').textContent = r ? (r.date ? 'Edit meeting' : 'Edit meeting room') : (preDate ? 'Add a meeting' : 'Add a meeting room');
-  document.getElementById('rmwhopick').innerHTML = whoPickHtml(); rmform.who.value = r ? (r.who || '') : ''; rmform.date.value = r ? (r.date || '') : (preDate || ''); rmform.start.value = r ? (r.start || '') : ''; rmform.end.value = r ? (r.end || '') : ''; rmform.repeat.value = r && r.repeat ? r.repeat : 'One time only'; rmform.until.value = r ? (r.until || '') : '';
+  document.getElementById('rmwhopick').innerHTML = whoPickHtml(); rmform.who.value = r ? (r.who || '') : ''; rmform.date.value = r ? (r.date || '') : (preDate || ''); rmform.start.value = r ? (r.start || '') : ''; rmform.end.value = r ? (r.end || '') : ''; rmform.repeat.value = r && r.repeat ? r.repeat : 'One time only'; rmform.until.value = r ? (r.until || '') : ''; { const dd0 = r && r.repeat === REP_DAYS ? repDaysOf(r) : ''; rmform.querySelectorAll('input[name=days]').forEach(c => { c.checked = dd0.indexOf(c.value) >= 0; }); rmDaysShow(); }
   const others = (state.rooms || []).filter(x => x.url), cw = document.getElementById('rmcopywrap');
   cw.hidden = !!r || !others.length; document.getElementById('rmcopy').innerHTML = '<option value="">Choose</option>' + others.map(x => '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>').join('');
   rmform.pass.value = r ? (r.pass || '') : ''; rmform.place.value = r ? (r.place || '') : '';
@@ -13431,12 +13440,15 @@ rmdlg.addEventListener('close', () => {
     if(!it && state.rooms.length >= 100){ toast('You can keep up to 100 rooms and meetings. Delete one first.'); return; }
     const kind = MEET_KINDS.includes(rmform.kind.value) && rmform.kind.value ? rmform.kind.value : (url ? meetKind(url) : ''), name = rmform.name.value.trim().slice(0, 80) || kind || 'Meeting';
     const pass = rmform.pass.value.trim().slice(0, 60);
-    const who = rmform.who.value.trim().slice(0, 200), when = date ? {date, start:rmform.start.value, end:rmform.end.value, repeat:rmform.repeat.value, until:rmform.until.value} : {date:'', start:'', end:'', repeat:'', until:''};
+    let dys = Array.from(rmform.querySelectorAll('input[name=days]:checked')).map(c => c.value).join(''); if(rmform.repeat.value === REP_DAYS && !dys && date){ try{ dys = String(parseD(date).getDay()); }catch(x){} }
+    const who = rmform.who.value.trim().slice(0, 200), when = date ? {date, start:rmform.start.value, end:rmform.end.value, repeat:rmform.repeat.value, days:rmform.repeat.value === REP_DAYS ? dys : '', until:rmform.until.value} : {date:'', start:'', end:'', repeat:'', days:'', until:''};
     const nid = rmform.nid.value; if(it) Object.assign(it, {name, url, kind, pass, who, place, nid}, when); if(v === 'done' && it) it.done = !it.done; if(!it) state.rooms.push(Object.assign({id:uid(), name, url, kind, pass, who, place, nid}, when));
     state.rooms = normRooms(state.rooms);
     save(); render(true);
   }else if(v === 'delete' && it){ let snap = null; try{ snap = JSON.stringify(state); }catch(e){} state.rooms = state.rooms.filter(x => x.id !== it.id); (state.groups || []).forEach(g => { if(g.room === it.id) g.room = ''; }); save(); render(true); if(snap) toast('Deleted.', true, () => undoSnap(snap)); }
 });
+function rmDaysShow(){ try{ document.getElementById('rmdays').hidden = rmform.repeat.value !== REP_DAYS; }catch(e){} }
+rmform.repeat.addEventListener('change', rmDaysShow);
 /* drag a meeting link onto a Meetings area */
 document.addEventListener('dragover', e => { if(e.target.closest && e.target.closest('[data-drop]')){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; } });
 document.addEventListener('drop', e => {
