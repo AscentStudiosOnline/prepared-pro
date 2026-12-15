@@ -5543,7 +5543,7 @@ document.addEventListener('change', e => { const t = e.target; if(!t) return;
   else if(t.id === 'mapappsel'){ try{ localStorage.setItem('pp.mapapp', MAP_APPS.some(x => x[0] === t.value) ? t.value : 'google'); }catch(x){} render(true); toast('Directions will open in ' + (MAP_APPS.find(x => x[0] === t.value) || ['', 'your maps app'])[1] + '.', true); } });
 function dvOrgTake(src){ try{ const V = dvEnsure(); (Array.isArray(src) ? src : []).forEach(sv => { if(!sv || !sv.org || !(sv.org.name || sv.org.logo)) return; const lv = V.find(x => x.id === sv.id) || V.find(x => x.name.toLowerCase() === String(sv.name || '').toLowerCase()); if(lv){ const o = orgNorm(sv.org); if(o.name || o.logo) lv.org = o; } }); }catch(e){} }
 function dvTabs(){ const V = dvEnsure(); if(V.length < 2) return ''; const cur = dvCur();
-  return '<div class="btnrow dvtabs" role="group" aria-label="My Day views" style="margin:10px 0 0">' + V.map(v => `<button type="button" class="btn ${v.id === cur.id ? '' : 'ghost'} sm" data-a="dv-go" data-id="${esc(v.id)}" aria-pressed="${v.id === cur.id}">${esc(v.name)}</button>`).join('') + '</div>'; }
+  return '<div class="btnrow dvtabs" role="group" aria-label="My Day views" style="margin:10px 0 0">' + V.map(v => `<button type="button" class="btn ${v.id === cur.id ? '' : 'ghost'} sm" data-a="dv-go" data-id="${esc(v.id)}" aria-pressed="${v.id === cur.id}">${esc(v.name)}</button>`).join('') + '<span class="dvmvw" style="display:inline-flex;gap:4px;margin-left:6px"><button type="button" class="btn ghost sm" data-a="dv-mv" data-d="-1" aria-label="Move the showing view to the left" title="Move this view left"' + (V.findIndex(v => v.id === cur.id) === 0 ? ' disabled' : '') + '>&#9664;</button><button type="button" class="btn ghost sm" data-a="dv-mv" data-d="1" aria-label="Move the showing view to the right" title="Move this view right"' + (V.findIndex(v => v.id === cur.id) === V.length - 1 ? ' disabled' : '') + '>&#9654;</button></span></div>'; }
 /* ---------- Start here: a small guided checklist on My Day for new people ---------- */
 const shGet = () => { try{ return localStorage.getItem('pp.starthide') === '1'; }catch(e){ return false; } };
 function shHtml(){
@@ -7145,7 +7145,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.407';
+const APP_VERSION = '3.408';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
