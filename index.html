@@ -937,6 +937,9 @@ fieldset.ways legend{font-weight:600;padding:0 0 6px}
 .obtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .oprog{color:var(--muted);font-size:14px;margin:0 0 10px}
 .proj{max-width:820px}
+.fsbar{display:flex;justify-content:flex-end;margin:0 0 6px}
+@media (max-width:700px){.fsbar{display:none}}
+@media print{.fsbar{display:none}}
 .body{display:grid;gap:18px;min-width:0}
 .gcols{display:grid;gap:18px;min-width:0}.gcl{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0;align-content:start}.gcl>*{min-width:0;max-width:100%;overflow-wrap:anywhere}.gcols svg,.gcols img{max-width:100%;height:auto}.gcl>*{margin:0}
 @media (min-width:900px){.proj.gfull{max-width:none}.gcols{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}}
@@ -3097,6 +3100,12 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 
 <script type="text/plain" id="ppmain">
 'use strict';
+let fsMem = null;
+function fsFlags(){ if(!fsMem){ try{ fsMem = JSON.parse(localStorage.getItem('pp.pagefull') || 'null'); }catch(e){ fsMem = null; }
+    if(!fsMem || typeof fsMem !== 'object'){ fsMem = {}; try{ const g = localStorage.getItem('pp.goalfull') === '1', f = localStorage.getItem('pp.finfull') === '1'; if(g) fsMem.goal = 1; if(f) fsMem.giving = 1; if((g || f) && localStorage.getItem('preparedpro.side') === '1') localStorage.setItem('preparedpro.side', '0'); localStorage.setItem('pp.pagefull', JSON.stringify(fsMem)); }catch(e){} } }
+  return fsMem; }
+function fsSave(){ try{ localStorage.setItem('pp.pagefull', JSON.stringify(fsFlags())); }catch(e){} }
+
 var REP_DAYS = 'On certain days', REP_DN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function repDaysOf(i){ const a = String((i && i.days) == null ? '' : i.days).replace(/[^0-6]/g, '').split('').map(Number); return Array.from(new Set(a)).sort().join(''); }
 /* ---------- Templates ---------- */
@@ -5134,6 +5143,14 @@ document.addEventListener('keydown', e => { const d = e.target.closest && e.targ
   const i = +d.dataset.pndiv, els = [...host.querySelectorAll('.pane')]; sh.forEach((p, j) => { p.w = els[j].offsetWidth; }); const dx = Math.max(-(sh[i - 1].w - 160), Math.min(sh[i].w - 160, k)); sh[i - 1].w += dx; sh[i].w -= dx; pnSave(); panesRender(true); const nd = host.querySelector('[data-pndiv="' + i + '"]'); if(nd) nd.focus(); });
 
 function tdRoll(){ try{ const t0 = ymd(today()); let ch = false; (state.todo || []).forEach(t => { if(t.rep !== REP_DAYS || t.done || !/^\d{4}-\d{2}-\d{2}$/.test(t.due || '')) return; const m = {date:t.due, repeat:REP_DAYS, days:t.days || ''}, nx = meetOccurs(m, t.due > t0 ? t.due : t0, '9999-12-31', 1)[0]; if(nx && nx !== t.due){ t.due = nx; ch = true; } }); if(ch) save(); }catch(e){} }
+/* Full screen for every page (3.412): one remembered setting per page, hides the left list while that page is showing */
+function fsKey(){ if(ui.notebook) return 'notebook'; const m = ui.meetings; if(m) return m === true ? 'meetings' : String(m); if(ui.contacts) return 'contacts'; if(ui.series) return 'series'; if(ui.projhome && ui.projhome === state.selected) return 'projhome'; return 'project'; }
+function fsPost(main){
+  const ap = document.getElementById('app'); if(!ap || !main) return; const k = fsKey(), on = !!fsFlags()[k], wide = !(window.matchMedia && window.matchMedia('(max-width:700px)').matches);
+  let g = false; try{ g = localStorage.getItem('preparedpro.side') === '1'; }catch(e){}
+  if(g || (on && wide)) ap.dataset.side = 'hidden'; else delete ap.dataset.side;
+  if(!main.querySelector('[data-a="pg-full"],[data-a="fin-full"],[data-a="goal-full"]') && !main.querySelector('.fsbar')) main.insertAdjacentHTML('afterbegin', '<div class="fsbar"><button type="button" class="btn ghost sm" data-a="pg-full" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? 'Exit full screen' : 'Full screen') + '</button></div>');
+}
 function render(keepScroll){
   tdRoll();
   try{ plcListsRefresh(); }catch(e){}
@@ -5149,6 +5166,7 @@ function render(keepScroll){
   { const old = document.getElementById('calfrom'); if(old) old.remove();
     if(calFrom){ if((calFrom.pid === '__day' && ui.meetings === 'day') || (calFrom.pid !== '__day' && ui.view === 'detail' && !ui.meetings && !ui.contacts && !ui.notebook && state.selected === calFrom.pid)) main.insertAdjacentHTML('afterbegin', '<div id="calfrom" style="margin:0 0 10px"><button type="button" class="btn ghost" data-a="cal-back">Back to the calendar</button></div>'); else calFrom = null; } }
   try{ gdFold(); }catch(e){}
+  try{ fsPost(main); }catch(e){}
   if(keepScroll) main.scrollTop = top;
 }
 
@@ -7149,7 +7167,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.411';
+const APP_VERSION = '3.412';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -14927,8 +14945,8 @@ function finRepCsv(){
 /* ---------- Finances: every panel with a heading can be folded away (3.382) ---------- */
 function fcolGet(){ if(!ui.fcol){ try{ ui.fcol = JSON.parse(localStorage.getItem('pp.fcol') || '{}') || {}; }catch(e){ ui.fcol = {}; } } return ui.fcol; }
 const FIN_FT = {sum:'Year and totals', reg:'Find and filter', 'in':'Money in: totals and filter', out:'Money out: totals and filter', bills:'Bills to pay', soon:'What is coming up', bud:'About budgets', wrt:'About payments', rep:'Choose a report', don:'Payments: filter and totals'};
-const finFullOn = () => { try{ return localStorage.getItem('pp.finfull') === '1'; }catch(e){ return false; } };
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="fin-full"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const on = !finFullOn(), ap = document.getElementById('app'); try{ localStorage.setItem('pp.finfull', on ? '1' : '0'); localStorage.setItem('preparedpro.side', on ? '1' : '0'); }catch(x){} if(on) ap.dataset.side = 'hidden'; else delete ap.dataset.side; render(true); });
+const finFullOn = () => !!fsFlags().giving;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="fin-full"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); fsFlags().giving = finFullOn() ? 0 : 1; fsSave(); render(true); });
 function finCollapse(root){
   const pj = root.querySelector('.proj'); if(!pj) return; const c = fcolGet(), tab = ui.ft || 'sum', hd = pj.querySelector('.phead'); let n = 0, firstUntitled = true;
   const mk = (title, cls, nodes) => { const key = tab + '|' + title.slice(0, 60), d = document.createElement('details'); d.className = (cls || 'panel') + ' gdet fdet'; d.dataset.fp = key; if(c[key] !== true) d.open = true;
@@ -17274,7 +17292,7 @@ function goalDaySumHtml(g, t0){
     + bars.join('') + (fd || glU(g, 'sp') ? goalSuppSum(g, t0, t0, 'today') : '') + (fd ? glPie(S) + (S.miss ? '<p class="hint" style="margin:0 0 6px">' + S.miss + ' food' + (S.miss > 1 ? 's' : '') + ' without numbers yet, so the totals may be low.</p>' : '') : '')
     + '<div class="btnrow" style="margin:8px 0 0">' + btn + (fd ? '<button class="btn ghost sm" data-a="goal-aihealth" data-p="day">Ask an AI how healthy today was</button><button class="btn ghost sm" data-a="goal-paste">Paste the AI\'s answer</button>' : '') + '</div>' + (fd ? '<p class="hint" style="margin:6px 0 0">The AI\'s answer is saved under What the AI said.</p>' : '') + '</div>';
 }
-const goalFullOn = () => { try{ return localStorage.getItem('pp.goalfull') === '1'; }catch(e){ return false; } };
+const goalFullOn = () => !!fsFlags().goal;
 function goalHtml(){
   const back = '<button class="backbtn" data-a="back">Back to main page</button>', L = goalList(), g = goalCur();
   const intro = '<p class="sub">Work toward one number by a date you choose. Write down a few numbers each day and watch your progress. Everything stays on this device.</p>';
@@ -18937,8 +18955,9 @@ document.addEventListener('click', e => {
   if(a === 'pswipe-del'){ confirmDelete(b.dataset.id); return; }
   if(a === 'select'){ ui.projhome = null; state.selected = b.dataset.id; ui.series = null; ui.contacts = false; ui.notebook = false; ui.meetings = false; ui.view = 'detail'; ui.page = 'overview'; ui.menu = false; save(); render(); document.getElementById('main').scrollTop = 0; }
   else if(a.slice(0, 3) === 'pn-'){ pnAction(a, b); }
-  else if(a === 'side-toggle'){ const ap = document.getElementById('app'), hide = ap.dataset.side !== 'hidden'; if(hide) ap.dataset.side = 'hidden'; else delete ap.dataset.side; try{ localStorage.setItem('preparedpro.side', hide ? '1' : '0'); }catch(e){} toast(hide ? 'Project list hidden. Press Projects at the top left to bring it back.' : 'Project list shown.', true); }
-  else if(a === 'goal-full'){ const on = !goalFullOn(), ap = document.getElementById('app'); try{ localStorage.setItem('pp.goalfull', on ? '1' : '0'); localStorage.setItem('preparedpro.side', on ? '1' : '0'); }catch(e){} if(on) ap.dataset.side = 'hidden'; else delete ap.dataset.side; render(true); }
+  else if(a === 'side-toggle'){ const ap = document.getElementById('app'), hide = ap.dataset.side !== 'hidden'; if(hide) ap.dataset.side = 'hidden'; else{ delete ap.dataset.side; try{ const F = fsFlags(), k = fsKey(); if(F[k]){ F[k] = 0; fsSave(); } }catch(e){} } try{ localStorage.setItem('preparedpro.side', hide ? '1' : '0'); }catch(e){} toast(hide ? 'Project list hidden. Press Projects at the top left to bring it back.' : 'Project list shown.', true); }
+  else if(a === 'goal-full'){ fsFlags().goal = goalFullOn() ? 0 : 1; fsSave(); render(true); }
+  else if(a === 'pg-full'){ const k = fsKey(), F = fsFlags(); F[k] = F[k] ? 0 : 1; fsSave(); render(true); }
   else if(a === 'back'){ ui.view = 'list'; render(); }
   else if(a === 'day-cols'){ laySet('daycols', b.dataset.n === '3' || b.dataset.n === '4' || b.dataset.n === '5' ? b.dataset.n : '2'); render(true); }
   else if(a === 'wd-open'){ const dm = document.querySelector('.dmore'); if(dm) dm.open = false; wdOpen(); }
