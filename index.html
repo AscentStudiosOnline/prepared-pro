@@ -5397,6 +5397,8 @@ function dvEnsure(){
 }
 function dvCur(){ const L = dvEnsure(); let id = ''; try{ id = localStorage.getItem('pp.dayview') || ''; }catch(e){} return L.find(v => v.id === id) || L[0]; }
 var dvWhy = '';
+var uiWhy = ''; (function(){ try{ let mv = ui.meetings; Object.defineProperty(ui, 'meetings', {configurable:true, enumerable:true, get(){ return mv; }, set(v){ if(v !== mv){ try{ uiWhy = String(mv) + ' to ' + String(v) + ' by ' + String(new Error().stack || '').split('\n').slice(2, 5).map(x => x.trim().replace(/^at /, '').replace(/https?:\/\/[^ )]*\//g, '').slice(0, 50)).join(' < '); }catch(e){} } mv = v; }}); }catch(e){} })();
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="goal-home"],[data-a="goal-open"]'); if(!b || !e.isTrusted) return; uiWhy = ''; setTimeout(() => { try{ if(ui.meetings !== 'goal') toast('Note for Rik: the Goal tracker closed itself and went to ' + String(ui.meetings) + '. Cause: ' + (uiWhy || 'not from a page change') + '. View now: ' + dvCur().name + '. Please send a screenshot.'); }catch(x){} }, 900); }, true);
 function dvGo(id){ try{ dvWhy = String(new Error().stack || '').split('\n').slice(2, 5).map(x => x.trim().replace(/^at /, '').replace(/https?:\/\/[^ )]*\//g, '').slice(0, 60)).join(' < '); }catch(e){} try{ localStorage.setItem('pp.dayview', id); }catch(e){} lookApply(); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if(!b || !e.isTrusted) return; let c0 = null; try{ c0 = dvCur(); }catch(x){} if(!c0) return; dvWhy = ''; setTimeout(() => { try{ const c1 = dvCur(); if(c1.id !== c0.id) toast('Note for Rik: the My Day view changed from ' + c0.name + ' to ' + c1.name + ' after tapping ' + (b.dataset.a || '?') + '. Cause: ' + (dvWhy || 'not from a view change (the saved copy was reloaded)') + '. Please send a screenshot.'); }catch(x){} }, 700); }, true);
 const COLOR_KEYS = ['theme', 'accent', 'bgc', 'pnc', 'depth', 'wall'];
@@ -7147,7 +7149,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.410';
+const APP_VERSION = '3.411';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
