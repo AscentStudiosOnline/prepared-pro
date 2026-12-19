@@ -5415,7 +5415,7 @@ function dvEnsure(){
   return state.dviews;
 }
 var dvMem;
-function dvCur(){ const L = dvEnsure(); let id = dvMem || ''; if(!id || !L.some(v => v.id === id)){ try{ id = localStorage.getItem('pp.dayview') || ''; }catch(e){} } return L.find(v => v.id === id) || L[0]; }
+function dvCur(){ const L = dvEnsure(); if(!dvMem || !L.some(v => v.id === dvMem)){ let id = ''; try{ id = localStorage.getItem('pp.dayview') || ''; }catch(e){} dvMem = L.some(v => v.id === id) ? id : ''; } return L.find(v => v.id === dvMem) || L[0]; }
 var dvWhy = '';
 var uiWhy = ''; (function(){ try{ let mv = ui.meetings; Object.defineProperty(ui, 'meetings', {configurable:true, enumerable:true, get(){ return mv; }, set(v){ if(v !== mv){ try{ uiWhy = String(mv) + ' to ' + String(v) + ' by ' + String(new Error().stack || '').split('\n').slice(2, 5).map(x => x.trim().replace(/^at /, '').replace(/https?:\/\/[^ )]*\//g, '').slice(0, 50)).join(' < '); }catch(e){} } mv = v; }}); }catch(e){} })();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="goal-home"],[data-a="goal-open"]'); if(!b || !e.isTrusted) return; uiWhy = ''; setTimeout(() => { try{ if(ui.meetings !== 'goal') toast('Note for Rik: the Goal tracker closed itself and went to ' + String(ui.meetings) + '. Cause: ' + (uiWhy || 'not from a page change') + '. View now: ' + dvCur().name + '. Please send a screenshot.'); }catch(x){} }, 900); }, true);
@@ -7170,7 +7170,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.417';
+const APP_VERSION = '3.418';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
