@@ -513,7 +513,7 @@ button{cursor:pointer}
 }
 @media print{.sidehide,.sideshow{display:none!important}}
 /* side panels (3.145) */
-.panehost{display:none;flex-direction:row;min-width:0;height:100vh;height:100dvh;overflow:hidden;border-left:1px solid var(--line);background:var(--bg);position:relative}
+.panehost{display:none;flex-direction:row;min-width:0;height:100vh;height:100dvh;overflow:hidden;border-left:1px solid var(--line);background:var(--bg);position:relative;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .app[data-panes]{grid-template-columns:calc(310px * var(--z)) minmax(0,1fr) var(--pw)!important}
 .app[data-panes][data-side=hidden]{grid-template-columns:minmax(0,1fr) var(--pw)!important}
 .app[data-panes] .panehost{display:flex}
@@ -7170,7 +7170,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.416';
+const APP_VERSION = '3.417';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
