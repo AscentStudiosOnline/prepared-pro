@@ -3068,6 +3068,15 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <div class="btnrow" style="align-items:end;margin:8px 0 0"><label class="f" style="margin:0;flex:1;min-width:150px">Name of the view<input id="pnlayname" maxlength="30" placeholder="For example: Work" autocomplete="off"></label><button type="button" class="btn ghost sm" data-a="pn-viewsave">Save this screen as a view</button></div>
   </form>
 </dialog>
+<dialog id="sndpdlg">
+  <form method="dialog" id="sndpform">
+    <h2>Choose what to send</h2>
+    <p class="hint" style="margin:0 0 8px">Nothing is sent unless you tick it. Each one you tick goes with its day, time, place and notes.</p>
+    <div id="sndplist" style="max-height:46vh;overflow:auto"></div>
+    <p class="hint" id="sndpcount" style="margin:8px 0 0">Nothing selected.</p>
+    <div class="btnrow" style="margin-top:10px"><button type="button" class="btn pri" id="sndpgo" disabled>Send what I ticked</button><button type="submit" class="btn ghost" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="icsdlg">
   <form method="dialog" id="icsform">
     <h2>Bring in calendar events</h2>
@@ -7175,7 +7184,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.420';
+const APP_VERSION = '3.421';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8105,11 +8114,34 @@ function calMove(id, from, to){
 }
 function calRender(){
   const el = document.getElementById('callist');
-  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
+  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div><div class="btnrow" style="margin:6px 0 4px"><button type="button" class="btn ghost sm" data-a="cal-send">${calV === 'month' ? 'Choose what to send from this day' : calV === 'week' ? 'Choose what to send from this week' : 'Choose what to send to someone'}</button></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
   document.getElementById('calmsg').textContent = '';
   try{ if(pnl.list.some(p => p.kind === 'cal')) panesRender(true); }catch(e){}
 }
 function calHere(){ return {mon:calMon, day:calDay, wk:calWk, v:calV}; }
+/* Send what the calendar shows to someone as a calendar file (3.421) */
+function calSendNow(){
+  let items = [], label = 'calendar';
+  if(calV === 'month'){ if(!calDay){ toast('Tap a day on the calendar first, then send it.'); return; } items = upcoming(calDay).filter(x => x.date === calDay); label = 'day ' + calDay; }
+  else if(calV === 'week'){ const s0 = parseD(calWk || calWeekStart(calDay || ymd(today()))), d0 = ymd(s0), d6 = ymd(new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 6)); items = upcoming(d6).filter(x => x.date >= d0 && x.date <= d6); label = 'week ' + d0; }
+  else { items = upcoming().filter(x => daysAway(x.date) >= 0).slice(0, 200); label = 'list'; }
+  items = items.filter(x => x && x.uid && x.date);
+  if(!items.length){ toast('There is nothing to send here yet.'); return; }
+  sndItems = items; const dlg = document.getElementById('sndpdlg');
+  document.getElementById('sndplist').innerHTML = items.map((x, i) => '<label class="chk"><input type="checkbox" name="sndr" value="' + i + '"> <span><b>' + esc(x.base || x.title) + '</b><br><span class="hint" style="margin:0">' + esc(fmtDate(x.date)) + (x.time ? ', ' + esc(fmtTime(x.time)) + (x.end ? ' to ' + esc(fmtTime(x.end)) : '') : '') + '</span></span></label>').join('');
+  sndpCount(); dlg.showModal();
+}
+var sndItems = [];
+function sndpCount(){ const n = document.querySelectorAll('#sndplist input[name=sndr]:checked').length; document.getElementById('sndpcount').textContent = n ? n + (n === 1 ? ' thing ticked.' : ' things ticked.') : 'Nothing selected.'; document.getElementById('sndpgo').disabled = !n; }
+document.addEventListener('change', e => { if(e.target && e.target.name === 'sndr') sndpCount(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#sndpgo'); if(!b) return;
+  const pick = [...document.querySelectorAll('#sndplist input[name=sndr]:checked')].map(i => sndItems[+i.value]).filter(Boolean);
+  if(!pick.length){ toast('Tick what you want to send first.'); return; }
+  document.getElementById('sndpdlg').close();
+  sendFile(new Blob([buildIcs(pick, ['1h', '15m'])], {type:'text/calendar'}), (pick.length === 1 ? (pick[0].base || pick[0].title).replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'appointment' : 'prepared-pro-calendar') + '.ics', 'Prepared Pro calendar').then(r => { if(r === 'shared') toast('Sent to the share sheet. Whoever opens it can add it to their calendar.', true, null, null, 7000); else if(r === 'saved') toast('Saved as a calendar file. Attach it to an email or text message to send it.', true, null, null, 9000); });
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="cal-send"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); calSendNow(); }, true);
 function calComeBack(b){ calMon = b.mon; calDay = b.day; calWk = b.wk; calV = b.v; calRender(); if(!caldlg.open) caldlg.showModal(); }
 function calAfterClose(){ setTimeout(() => { const b = calBack; calBack = null; if(b && !document.querySelector('dialog[open]')) calComeBack(b); }, 220); }
 function calFullSet(on){ caldlg.classList.toggle('calfull', on); const b = document.getElementById('calfullb'); if(b){ b.textContent = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); } try{ localStorage.setItem('pp.calfull', on ? '1' : '0'); }catch(e){} }
