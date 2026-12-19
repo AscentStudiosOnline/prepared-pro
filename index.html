@@ -1576,6 +1576,7 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <label class="f">Priority<select name="pri"><option value="">Normal</option><option value="imp">Important</option><option value="urg">Urgent</option></select></label>
     <div class="row2"><label class="f">Due date<input type="date" name="due"></label><label class="f">Starts at (optional)<input type="time" name="time"></label></div>
     <div class="row2"><label class="f">Ends at (optional)<input type="time" name="etime"></label><p class="hint" style="margin:22px 0 0">Add an end time to show how long it lasts, for example 1:00 PM to 2:00 PM.</p></div>
+    <div class="btnrow" style="margin:0 0 8px"><button type="button" class="btn ghost sm" data-a="td-send" id="tdsend">Send this to someone</button><span class="hint" style="margin:0;align-self:center">Sends the day, time, place and notes to their calendar.</span></div>
     <label class="f">Last day, if it lasts more than one day (optional)<input type="date" name="end"></label>
     <label class="f">Repeats<select name="rep" id="tdrep"></select><span class="hint" id="tdrephint" style="font-weight:400"></span></label>
     <fieldset class="f" id="tddays" hidden style="border:0;padding:0;margin:0"><legend>Which days</legend><div class="btnrow" style="margin:0;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" name="days" value="0"> <span>Sun</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="1"> <span>Mon</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="2"> <span>Tue</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="3"> <span>Wed</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="4"> <span>Thu</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="5"> <span>Fri</span></label><label class="chk" style="margin:0"><input type="checkbox" name="days" value="6"> <span>Sat</span></label></div></fieldset>
@@ -5991,13 +5992,16 @@ function tdMeetSync(t){
 }
 tddlg.addEventListener('close', calAfterClose);
 /* Add one appointment to any calendar app (3.192) */
-function tdIcsNow(){
+function tdIcsNow(send){
   const f = tdform, text = f.text.value.trim(), due = f.due.value; if(!text){ toast('Type what the appointment is first.'); return false; } if(!/^\d{4}-\d{2}-\d{2}$/.test(due)){ toast('Choose a date first, then add it to your calendar.'); return false; }
   const time = /^\d{2}:\d{2}$/.test(f.time.value) ? f.time.value : '', pl = f.plcpick && f.plcpick.value && f.plcpick.value !== '' ? '' : '';
   const t = {kind:'event', date:due, time, end:(f.etime && f.etime.value && time && f.etime.value > time) ? f.etime.value : '', title:(f.kind.value === 'follow' ? 'Follow up: ' : f.kind.value === 'todo' ? 'To do: ' : '') + text, detail:f.note.value.trim(), loc:f.loc.value.trim(), people:f.who.value.trim(), last:(f.end.value && f.end.value > due) ? f.end.value : '', uid:'td-' + ((ctx && ctx.item && ctx.item.id) || ('new' + Date.now().toString(36)))};
-  downloadBlob(new Blob([buildIcs([t], time ? ['1h', '15m'] : ['morning'])], {type:'text/calendar'}), (text.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'appointment') + '.ics');
+  const icsBlob = new Blob([buildIcs([t], time ? ['1h', '15m'] : ['morning'])], {type:'text/calendar'}), icsName = (text.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'appointment') + '.ics';
+  if(send){ sendFile(icsBlob, icsName, text).then(r => { if(r === 'shared') toast('Sent to the share sheet. Whoever opens it can add it to their calendar.', true, null, null, 7000); else if(r === 'saved') toast('Saved as a calendar file. Attach it to an email or text message to send it.', true, null, null, 9000); }); return true; }
+  downloadBlob(icsBlob, icsName);
   toast('Saved as a calendar file. Open it from your Downloads to add it to Apple Calendar, Google Calendar or Outlook.', true, null, null, 9000); return true; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="td-ics"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); tdIcsNow(); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a="td-send"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); tdIcsNow(true); }, true);
 tddlg.addEventListener('close', () => { try{
   if(tddlg.returnValue !== 'save' || !ctx || ctx.kind !== 'todo' || !ctx.fresh || tdform.kind.value !== 'appt' || !/^\d{4}-\d{2}-\d{2}$/.test(tdform.due.value)) return;
   const snap = {text:tdform.text.value.trim(), due:tdform.due.value, time:tdform.time.value, loc:tdform.loc.value.trim(), who:tdform.who.value.trim(), note:tdform.note.value.trim()}; if(!snap.text) return;
@@ -7171,7 +7175,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.419';
+const APP_VERSION = '3.420';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
