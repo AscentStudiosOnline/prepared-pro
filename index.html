@@ -7215,7 +7215,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.443';
+const APP_VERSION = '3.444';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -9375,9 +9375,9 @@ setTimeout(() => { if(!navigator.webdriver){ stWarnCheck(); bkAutoTry(); } }, 70
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && !navigator.webdriver){ stWarnCheck(); bkAutoTry(); } });
 function bkSave(text, locked, images, dev, iso, extras){
   const d = new Date(iso), p2 = n => String(n).padStart(2, '0'), stamp = ymd(d) + '-' + p2(d.getHours()) + p2(d.getMinutes());
-  const name = bkAuto ? 'prepared-pro-auto-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getDay()] + '.json' : 'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + (locked ? '-locked' : '') + (extras && extras.length ? '-MAIN' : '') + '.json'; bkAuto = false;
+  const name = bkAuto ? 'prepared-pro-auto-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getDay()] + '.json' : 'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + (locked ? '-locked' : '') + (extras && extras.length ? '-1-of-' + (extras.length + 1) + '-MAIN-DATA' : '') + '.json'; bkAuto = false;
   const blob = new Blob(Array.isArray(text) ? text : [text], {type:'application/json'}), want = bkWantShare, wantF = bkFolderH; bkWantShare = false; bkFolderH = null;
-  const msg = document.getElementById('bkmsg'), xs = (extras || []).map((b, i) => ({blob:b, name:'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + '-PICTURES-' + (i + 1) + '-of-' + extras.length + '.json'})), tail = (xs.length ? ' Your pictures are in ' + xs.length + ' separate files marked PICTURES. The file marked MAIN has everything else. To restore only your text and settings, choose just the MAIN file, which is quicker.' : images ? ' It includes your Notebook pictures.' : '') + (locked ? ' It is locked with your password.' : '');
+  const msg = document.getElementById('bkmsg'), xs = (extras || []).map((b, i) => ({blob:b, name:'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + '-' + (i + 2) + '-of-' + (extras.length + 1) + '-PICTURES.json'})), tail = (xs.length ? ' This backup is ' + (xs.length + 1) + ' files. File 1 is the MAIN DATA. The other ' + xs.length + (xs.length === 1 ? ' file is' : ' files are') + ' PICTURES. To restore only your text and settings, choose just file 1, which is quicker.' : images ? ' It includes your Notebook pictures.' : '') + (locked ? ' It is locked with your password.' : '');
   const done = (how, fn) => { document.getElementById('bkshbtn').hidden = how !== 'blocked';
     if(how === 'cancelled'){ bkQuickNow = false; msg.textContent = 'Nothing was sent. You can try again.'; return; }
     if(how === 'blocked'){ bkPending = {blob, name}; const q = bkQuickNow; bkQuickNow = false; if(q) openBackup(); document.getElementById('bkshbtn').hidden = false; msg.textContent = 'The backup is ready. Press the button to choose where to send it.' + tail; return; }
@@ -12526,7 +12526,7 @@ function bkHandleRaw(raw){
     choice.innerHTML = bkChoiceHtml(ns);
     { const w = document.getElementById('bkuselaywrap'), c = document.getElementById('bkuselay'); if(c) c.checked = false; if(w) w.hidden = !(ns.dviews && ns.dviews.length); }
     msg.textContent = (raw && (raw.device || raw.exported) ? 'Backup ' + [raw.device ? 'from ' + raw.device : '', raw.exported ? bkStamp(raw.exported) : ''].filter(Boolean).join(', ') + '. ' : '') + 'Found ' + ns.projects.length + (ns.projects.length === 1 ? ' project' : ' projects') + (ns.series.length ? ' and ' + ns.series.length + (ns.series.length === 1 ? ' series' : ' series') : '') + '. You have ' + state.projects.length + ' now. Add them to what you have, or replace everything?' + (ns.sync ? ' Or press Sync: the newest change to each item wins, and things you deleted on either device stay deleted.' : '');
-    if(raw && raw.pictureParts && !Object.keys(ns.nbImages || {}).length) msg.textContent += ' Its pictures are in ' + raw.pictureParts + ' separate files marked PICTURES. If your pictures have not changed, you do not need them. To bring them back too, press Restore again and select the MAIN file together with the PICTURES files, or add the pictures later by choosing just the PICTURES files.';
+    if(raw && raw.pictureParts && !Object.keys(ns.nbImages || {}).length) msg.textContent += ' Its pictures are in ' + raw.pictureParts + ' separate PICTURES files. If your pictures have not changed, you do not need them. To bring them back too, press Restore again and select the MAIN DATA file together with the PICTURES files, or add the pictures later by choosing just the PICTURES files.';
     choice.hidden = false;
   }
 }
