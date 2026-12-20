@@ -6228,6 +6228,7 @@ lockscr.addEventListener('keydown', e => { if(e.key === 'Escape') e.preventDefau
 (function(){
 /* Video links. Fill in a YouTube address to show a Watch line in that Help topic. A blank address shows nothing. */
 var V=[
+['Getting started','Overview of Prepared Pro','https://youtu.be/DMipaXjBMcI'],
 ['Getting started','Video 1: Welcome, your first five minutes','https://youtu.be/SJiPApjvM3o'],
 ['The six kinds of project','Video 2: Your first real project',''],
 ['The six kinds of project','Adding items','https://youtu.be/unPlCcrx7Iw'],
@@ -7204,7 +7205,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.434';
+const APP_VERSION = '3.435';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
