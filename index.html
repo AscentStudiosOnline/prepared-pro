@@ -3068,13 +3068,26 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <div class="btnrow" style="align-items:end;margin:8px 0 0"><label class="f" style="margin:0;flex:1;min-width:150px">Name of the view<input id="pnlayname" maxlength="30" placeholder="For example: Work" autocomplete="off"></label><button type="button" class="btn ghost sm" data-a="pn-viewsave">Save this screen as a view</button></div>
   </form>
 </dialog>
+<dialog id="rcvdlg">
+  <form method="dialog">
+    <h2>Bring in what was sent to me</h2>
+    <p class="hint" style="margin:0 0 8px">Choose the file that came from Prepared Pro, or paste the text that was sent in a message.</p>
+    <label class="f" style="font-weight:400">Choose a Prepared Pro file<input type="file" id="rcvfile"></label>
+    <label class="f" style="font-weight:400">Or paste the text here<textarea id="rcvtext" rows="3" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+    <div class="btnrow" style="margin:6px 0"><button type="button" class="btn ghost sm" id="rcvread">Read what I pasted</button></div>
+    <div id="rcvlist" style="max-height:34vh;overflow:auto"></div>
+    <p class="hint" id="rcvcount" style="margin:8px 0 0"></p>
+    <div class="btnrow" style="margin-top:10px"><button type="button" class="btn pri" id="rcvgo" disabled>Add what I ticked to My Day</button><button type="submit" class="btn ghost" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="sndpdlg">
   <form method="dialog" id="sndpform">
     <h2>Choose what to send</h2>
     <p class="hint" style="margin:0 0 8px">Nothing is sent unless you tick it. Each one you tick goes with its day, time, place and notes.</p>
     <div id="sndplist" style="max-height:46vh;overflow:auto"></div>
     <p class="hint" id="sndpcount" style="margin:8px 0 0">Nothing selected.</p>
-    <div class="btnrow" style="margin-top:10px"><button type="button" class="btn pri" id="sndpgo" disabled>Send what I ticked</button><button type="submit" class="btn ghost" value="cancel">Cancel</button></div>
+    <div class="btnrow" style="margin-top:10px"><button type="button" class="btn pri" id="sndppgo" disabled>Send to Prepared Pro</button><button type="button" class="btn" id="sndpgo" disabled>Send to a calendar</button><button type="button" class="btn ghost" id="sndpcopy" disabled>Copy as text</button><button type="submit" class="btn ghost" value="cancel">Cancel</button></div>
+    <p class="hint" style="margin:6px 0 0">Prepared Pro keeps everything, including notes and people, and only Prepared Pro opens it. A calendar file opens in Apple Calendar, Google Calendar or Outlook. Copy as text can be pasted into a message.</p>
   </form>
 </dialog>
 <dialog id="icsdlg">
@@ -7184,7 +7197,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.422';
+const APP_VERSION = '3.423';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8114,7 +8127,7 @@ function calMove(id, from, to){
 }
 function calRender(){
   const el = document.getElementById('callist');
-  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div><div class="btnrow" style="margin:6px 0 4px"><button type="button" class="btn ghost sm" data-a="cal-send">${calV === 'month' ? 'Choose what to send from this day' : calV === 'week' ? 'Choose what to send from this week' : 'Choose what to send to someone'}</button> <label class="btn ghost sm" style="cursor:pointer">Bring in a calendar file<input type="file" id="icsfile2" accept=".ics,text/calendar" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
+  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div><div class="btnrow" style="margin:6px 0 4px"><button type="button" class="btn ghost sm" data-a="cal-send">${calV === 'month' ? 'Choose what to send from this day' : calV === 'week' ? 'Choose what to send from this week' : 'Choose what to send to someone'}</button> <label class="btn ghost sm" style="cursor:pointer">Bring in a calendar file<input type="file" id="icsfile2" accept=".ics,text/calendar" style="position:absolute;width:1px;height:1px;opacity:0"></label> <button type="button" class="btn ghost sm" data-a="rcv-open">Bring in what was sent to me</button></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
   document.getElementById('calmsg').textContent = '';
   try{ if(pnl.list.some(p => p.kind === 'cal')) panesRender(true); }catch(e){}
 }
@@ -8132,7 +8145,57 @@ function calSendNow(){
   sndpCount(); dlg.showModal();
 }
 var sndItems = [];
-function sndpCount(){ const n = document.querySelectorAll('#sndplist input[name=sndr]:checked').length; document.getElementById('sndpcount').textContent = n ? n + (n === 1 ? ' thing ticked.' : ' things ticked.') : 'Nothing selected.'; document.getElementById('sndpgo').disabled = !n; }
+function ppPack(pick){
+  const ids = [], seen = new Set();
+  pick.forEach(x => { const m = /^td-([A-Za-z0-9_]+)/.exec(x.uid || ''); if(m && !seen.has(m[1])){ seen.add(m[1]); ids.push(m[1]); } });
+  const todos = ids.map(id => tdList().find(t => t.id === id)).filter(Boolean).map(t => ({text:t.text, kind:t.kind, who:t.who || '', due:t.due || '', time:t.time || '', etime:t.etime || '', end:t.end || '', note:t.note || '', loc:t.loc || ''}));
+  return {todos:todos, skipped:pick.length - ids.length > 0 && !todos.length ? pick.length : 0};
+}
+function ppJson(todos){ return JSON.stringify({preparedpro:1, made:new Date().toISOString().slice(0, 10), todos:todos}); }
+function ppCode(todos){ return 'PPSEND1:' + btoa(unescape(encodeURIComponent(ppJson(todos)))); }
+function ppUnpack(text){
+  let t = String(text || '').trim(); if(!t) return null;
+  const i = t.indexOf('PPSEND1:'); if(i >= 0){ t = t.slice(i + 8).replace(/[^A-Za-z0-9+\/=]/g, ''); try{ t = decodeURIComponent(escape(atob(t))); }catch(e){ return null; } }
+  let o; try{ o = JSON.parse(t); }catch(e){ return null; }
+  if(!o || o.preparedpro !== 1 || !Array.isArray(o.todos)) return null;
+  const okD = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), okT = v => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v);
+  return o.todos.slice(0, 200).filter(x => x && typeof x.text === 'string' && x.text.trim()).map(x => ({text:x.text.slice(0, 200), kind:['appt', 'todo', 'follow'].includes(x.kind) ? x.kind : 'appt', who:String(x.who || '').slice(0, 200), due:okD(x.due) ? x.due : '', time:okT(x.time) ? x.time : '', etime:okT(x.etime) ? x.etime : '', end:okD(x.end) ? x.end : '', note:String(x.note || '').slice(0, 4000), loc:String(x.loc || '').slice(0, 300)}));
+}
+function sndPicked(){ return [...document.querySelectorAll('#sndplist input[name=sndr]:checked')].map(i => sndItems[+i.value]).filter(Boolean); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#sndppgo, #sndpcopy'); if(!b) return;
+  const pk = ppPack(sndPicked());
+  if(!pk.todos.length){ toast('Only appointments and to-dos from My Day can go to Prepared Pro. Use Send to a calendar for the others.', true, null, null, 8000); return; }
+  document.getElementById('sndpdlg').close();
+  if(b.id === 'sndpcopy'){ const code = ppCode(pk.todos); const done = () => toast('Copied. Paste it into a message. On the other side, use Bring in what was sent to me.', true, null, null, 9000); if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => toast('Copying was blocked. Use Send to Prepared Pro instead.')); else toast('Copying is not available here. Use Send to Prepared Pro instead.'); return; }
+  const nm = pk.todos.length === 1 ? (pk.todos[0].text.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'item') : 'prepared-pro-items';
+  sendFile(new Blob([ppJson(pk.todos)], {type:'application/octet-stream'}), nm + '.ppsend', 'Prepared Pro').then(r => { if(r === 'shared') toast('Sent. Whoever receives it opens Prepared Pro and uses Bring in what was sent to me.', true, null, null, 8000); else if(r === 'saved') toast('Saved as a Prepared Pro file. Attach it to a message or AirDrop it.', true, null, null, 9000); });
+}, true);
+/* Receive what was sent from another Prepared Pro (3.423) */
+var rcvRows = [];
+function rcvOpen(rows, label){
+  if(!rows || !rows.length){ toast('That is not something Prepared Pro sent, or it is empty.'); return; }
+  const have = new Set(tdList().map(t => [t.text, t.due, t.time].join('|').toLowerCase()));
+  rcvRows = rows.map(r => Object.assign({}, r, {dup:have.has([r.text, r.due, r.time].join('|').toLowerCase())}));
+  document.getElementById('rcvlist').innerHTML = rcvRows.map((r, i) => '<label class="chk"><input type="checkbox" name="rcvr" value="' + i + '"' + (r.dup ? ' disabled' : ' checked') + '> <span><b>' + esc(r.text) + '</b><br><span class="hint" style="margin:0">' + (r.due ? esc(fmtDate(r.due)) + (r.time ? ', ' + esc(fmtTime(r.time)) + (r.etime ? ' to ' + esc(fmtTime(r.etime)) : '') : '') : 'No date') + (r.loc ? ', ' + esc(r.loc) : '') + (r.dup ? ' (already in My Day)' : '') + '</span>' + (r.note ? '<br><span class="hint" style="margin:0">' + esc(r.note.slice(0, 120)) + '</span>' : '') + '</span></label>').join('');
+  rcvCount(); const d = document.getElementById('rcvdlg'); if(!d.open) d.showModal();
+}
+function rcvCount(){ const n = document.querySelectorAll('#rcvlist input[name=rcvr]:checked').length; document.getElementById('rcvcount').textContent = n + ' selected.'; document.getElementById('rcvgo').disabled = !n; }
+document.addEventListener('change', e => { if(e.target && e.target.name === 'rcvr') rcvCount(); });
+document.addEventListener('click', e => {
+  const o = e.target.closest && e.target.closest('[data-a="rcv-open"]'); if(o){ e.preventDefault(); document.getElementById('rcvtext').value = ''; document.getElementById('rcvlist').innerHTML = ''; document.getElementById('rcvcount').textContent = ''; document.getElementById('rcvgo').disabled = true; document.getElementById('rcvdlg').showModal(); return; }
+  if(e.target.closest && e.target.closest('#rcvread')){ rcvOpen(ppUnpack(document.getElementById('rcvtext').value)); return; }
+  if(e.target.closest && e.target.closest('#rcvgo')){
+    const pick = [...document.querySelectorAll('#rcvlist input[name=rcvr]:checked')].map(i => rcvRows[+i.value]).filter(Boolean), room = Math.max(0, 500 - tdList().length), use = pick.slice(0, room);
+    if(!use.length){ toast('My Day holds up to 500 items. Clear some completed ones first.'); return; }
+    const prev = JSON.stringify(state.todo);
+    use.forEach(r => state.todo.push({id:uid(), text:r.text, kind:r.kind, who:r.who, due:r.due, time:r.time, etime:r.etime, end:r.end, note:r.note, loc:r.loc, done:false, doneAt:'', pid:''}));
+    state.todo = normTodo(state.todo); save(); document.getElementById('rcvdlg').close(); render(true);
+    toast('Added ' + use.length + (use.length === 1 ? ' item' : ' items') + ' to My Day.', true, () => { state.todo = JSON.parse(prev); save(); render(true); });
+  }
+});
+document.addEventListener('change', e => { const t = e.target; if(!t || t.id !== 'rcvfile' || !t.files || !t.files[0]) return; const f = t.files[0]; t.value = ''; if(f.size > 2e6){ toast('That file is too large.'); return; } const r = new FileReader(); r.onload = () => rcvOpen(ppUnpack(String(r.result || ''))); r.onerror = () => toast('That file could not be read.'); r.readAsText(f); });
+function sndpCount(){ const n = document.querySelectorAll('#sndplist input[name=sndr]:checked').length; document.getElementById('sndpcount').textContent = n ? n + (n === 1 ? ' thing ticked.' : ' things ticked.') : 'Nothing selected.'; document.getElementById('sndpgo').disabled = !n; document.getElementById('sndppgo').disabled = !n; document.getElementById('sndpcopy').disabled = !n; }
 document.addEventListener('change', e => { if(e.target && e.target.name === 'sndr') sndpCount(); });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#sndpgo'); if(!b) return;
