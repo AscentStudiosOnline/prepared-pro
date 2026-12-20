@@ -2884,7 +2884,7 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <h2>Backup and restore</h2>
     <p class="hint" style="font-size:15px">Your projects are stored only on this device. Save a backup now and then and keep it somewhere safe. You can restore it on any device.</p>
     <div class="bkbig"><button type="button" class="btn bkbigb" data-a="bk-export">Save a backup</button><button type="button" class="btn ghost bkbigb" data-a="bk-restore-pick">Restore from a backup</button></div>
-    <input type="file" id="bkfile" accept=".json,application/json" style="display:none" aria-label="Choose a backup file to restore">
+    <input type="file" id="bkfile" accept=".json,application/json" multiple style="display:none" aria-label="Choose a backup file to restore">
     <p class="hint" id="bkinfo"></p>
     <div id="bkmeterw" style="margin:0 0 4px"><p class="hint" id="bkmeter" style="margin:0 0 4px;font-size:14px"></p><div style="height:8px;background:var(--line);border-radius:6px;overflow:hidden"><div id="bkmeterbar" style="height:100%;width:0;background:var(--ready)"></div></div></div>
     <div id="bkunlock" hidden><label class="f">This backup has a password<input id="bkpwr" type="password" maxlength="100" autocomplete="current-password"></label><div class="btnrow" style="margin:0"><button type="button" class="btn" data-a="bk-unlock">Unlock this backup</button></div></div>
@@ -7205,7 +7205,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.436';
+const APP_VERSION = '3.437';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8862,11 +8862,12 @@ function loadLib(src, ready){
 }
 function fileSlug(t){ return (String(t).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60)) || 'prepared-pro'; }
 function canShareFiles(){ try{ return !!(navigator.canShare && navigator.canShare({files:[new File(['x'], 'a.json', {type:'application/json'})]})); }catch(e){ return false; } }
-async function sendFile(blob, name, title){
-  try{ const f = new File([blob], name, {type:blob.type || 'application/octet-stream'});
-    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:title || name}); return 'shared'; } }
+async function sendFile(blob, name, title, more){
+  more = Array.isArray(more) ? more : [];
+  try{ const f = new File([blob], name, {type:blob.type || 'application/octet-stream'}), fs = [f].concat(more.map(x => new File([x.blob], x.name, {type:x.blob.type || 'application/octet-stream'})));
+    if(navigator.canShare && navigator.canShare({files:fs})){ await navigator.share({files:fs, title:title || name}); return 'shared'; } }
   catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; if(e && e.name === 'NotAllowedError') return 'blocked'; }
-  downloadBlob(blob, name); return 'saved';
+  downloadBlob(blob, name); more.forEach((x, i) => setTimeout(() => downloadBlob(x.blob, x.name), 600 * (i + 1))); return 'saved';
 }
 let bkWantShare = false, bkPending = null, bkFolderH = null;
 function fsDb(){ return new Promise((res, rej) => { const r = indexedDB.open('pp-fs', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
@@ -9224,23 +9225,40 @@ function bkImgIds(){
   const ids = new Set(); nbEnsure(state).notes.forEach(n => { (n.imgs || []).forEach(i => ids.add(i)); (n.files || []).forEach(f => ids.add(f.id)); }); (state.catalog || []).forEach(it => (it.photos || []).forEach(i => ids.add(i))); (state.track || []).forEach(it => (it.photos || []).forEach(i => ids.add(i))); (state.places || []).forEach(it => (it.photos || []).forEach(i => ids.add(i))); (state.contacts || []).forEach(it => (it.photos || []).forEach(i => ids.add(i))); (state.coupons || []).forEach(c => { if(c.photo) ids.add(c.photo); }); (state.ledger || []).forEach(e => (e.imgs || []).forEach(i => ids.add(i)));
   return ids;
 }
+const BK_PART = 16000000;
 function exportBackup(share, folder){
   bkWantShare = !!share; bkFolderH = folder || null;
   const cb = document.getElementById('bkimgs');
   const ids = bkImgIds();
   if(cb && cb.checked && ids.size){
-    nbAllImgs().then(async list => { const out = []; for(const r of list.filter(r => ids.has(r.id))){ const d = await nbToDataUrl(r.blob); out.push([r.id, {d, n:r.name || '', w:r.w, h:r.h}]); } return out; }).then(pairs => writeBackup(pairs), () => { document.getElementById('bkmsg').textContent = 'The pictures could not be read, so the backup was saved without them.'; writeBackup(null); });
+    nbAllImgs().then(async list => {
+      const recs = list.filter(r => ids.has(r.id)), groups = []; let cur = [], sz = 0;
+      recs.forEach(r => { const n = (r.blob && r.blob.size) || 0; if(cur.length && sz + n > BK_PART){ groups.push(cur); cur = []; sz = 0; } cur.push(r); sz += n; });
+      if(cur.length) groups.push(cur);
+      if(groups.length > 1){ writeBackup(null, groups); return; }
+      const out = []; for(const r of (groups[0] || [])){ const d = await nbToDataUrl(r.blob); out.push([r.id, {d, n:r.name || '', w:r.w, h:r.h}]); }
+      writeBackup(out);
+    }).catch(() => { document.getElementById('bkmsg').textContent = 'The pictures could not be read, so the backup was saved without them.'; writeBackup(null); });
   } else writeBackup(null);
 }
 function backupData(){
   syncScan();
   return {catalog:state.catalog || [], track:state.track || [], trackCats:state.trackCats || [], places:state.places || [], shop:state.shop || [], goals:goalNorm(state.goals), coupons:state.coupons || [], shopMemo:state.shopMemo || {}, mout:state.mout || {}, projects:state.projects, tools:state.tools || [], org:orgNorm(state.orgInfo), me:meNorm(state.me), toolbox:(state.toolbox || []).map(t => { const o = Object.assign({}, t); delete o.file; return o; }), series:state.series, bringTemplate:state.bringTemplate || [], templates:state.templates || [], contacts:state.contacts || [], groups:state.groups || [], rooms:state.rooms || [], lib:state.lib || [], todo:state.todo || [], routines:state.routines || [], ledger:state.ledger || [], budgets:state.budgets || [], invoices:state.invoices || [], books:state.books || [], worth:state.worth || [], timelog:state.timelog || [], release:state.release || {}, notebook:nbEnsure(state), lines:state.lines || [], letters:state.letters || [], lsent:state.lsent || [], heads:state.heads || [], dviews:dvEnsure(), layout:layShared(layAll(), true), sync:syncExport()};
 }
-function writeBackup(pairs){
+function writeBackup(pairs, groups){
   const data = backupData(), locked = !!(document.getElementById('bkpw1').value || document.getElementById('bkpw2').value), images = pairs && pairs.length ? true : null;
   const dev = bkDevice(), top = {app:'preparedpro', version:1, exported:new Date().toISOString(), data}; if(dev) top.device = dev;
   if(images && locked) top.images = Object.fromEntries(pairs);
   const pw1 = document.getElementById('bkpw1').value, pw2 = document.getElementById('bkpw2').value, msg = document.getElementById('bkmsg');
+  if(groups){
+    if(pw1 || pw2){ msg.textContent = 'Your pictures are too many to lock into one file. Save without a password, or untick the pictures box and save again.'; bkQuickNow = false; return; }
+    msg.textContent = 'Preparing your pictures...';
+    (async () => { const blobs = [];
+      for(const g of groups){ const parts = ['{"app":"preparedpro","pictures":true,"images":{']; let first = true; for(const r of g){ const d = await nbToDataUrl(r.blob); parts.push((first ? '' : ',') + JSON.stringify(r.id) + ':' + JSON.stringify({d, n:r.name || '', w:r.w, h:r.h})); first = false; } parts.push('}}'); blobs.push(new Blob(parts, {type:'application/json'})); }
+      top.pictureParts = blobs.length; bkSave(JSON.stringify(top, null, 1), false, true, dev, top.exported, blobs);
+    })().catch(() => { msg.textContent = 'The pictures could not be read, so nothing was saved. Untick the pictures box and try again.'; bkQuickNow = false; });
+    return;
+  }
   if(pw1 || pw2){
     if(pw1 !== pw2){ msg.textContent = 'The two passwords do not match. Type them again.'; return; }
     if(pw1.length < 6){ msg.textContent = 'Please use at least 6 characters for the password.'; return; }
@@ -9324,19 +9342,19 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => { if(e.target && e.target.id === 'bkautochk'){ lsSet('pp.autobk', e.target.checked ? 'on' : 'off'); bkAutoUi(true); } });
 setTimeout(() => { if(!navigator.webdriver){ stWarnCheck(); bkAutoTry(); } }, 7000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && !navigator.webdriver){ stWarnCheck(); bkAutoTry(); } });
-function bkSave(text, locked, images, dev, iso){
+function bkSave(text, locked, images, dev, iso, extras){
   const d = new Date(iso), p2 = n => String(n).padStart(2, '0'), stamp = ymd(d) + '-' + p2(d.getHours()) + p2(d.getMinutes());
   const name = bkAuto ? 'prepared-pro-auto-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getDay()] + '.json' : 'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + (locked ? '-locked' : '') + '.json'; bkAuto = false;
   const blob = new Blob(Array.isArray(text) ? text : [text], {type:'application/json'}), want = bkWantShare, wantF = bkFolderH; bkWantShare = false; bkFolderH = null;
-  const msg = document.getElementById('bkmsg'), tail = (images ? ' It includes your Notebook pictures.' : '') + (locked ? ' It is locked with your password.' : '');
+  const msg = document.getElementById('bkmsg'), xs = (extras || []).map((b, i) => ({blob:b, name:'prepared-pro-pictures-' + stamp + '-part-' + (i + 1) + '-of-' + extras.length + '.json'})), tail = (xs.length ? ' Your pictures are in ' + xs.length + ' separate picture files. Keep them with this backup.' : images ? ' It includes your Notebook pictures.' : '') + (locked ? ' It is locked with your password.' : '');
   const done = (how, fn) => { document.getElementById('bkshbtn').hidden = how !== 'blocked';
     if(how === 'cancelled'){ bkQuickNow = false; msg.textContent = 'Nothing was sent. You can try again.'; return; }
     if(how === 'blocked'){ bkPending = {blob, name}; const q = bkQuickNow; bkQuickNow = false; if(q) openBackup(); document.getElementById('bkshbtn').hidden = false; msg.textContent = 'The backup is ready. Press the button to choose where to send it.' + tail; return; }
     state.lastBackup = ymd(today()); save(); try{ localStorage.setItem('pp.chg', '0'); localStorage.setItem('pp.bklast', JSON.stringify({m:how === 'folder' ? 'folder' : how === 'shared' ? 'shared' : 'saved', locked:!!locked})); }catch(e){} backupInfo(); backupStatusLine(); bkQuickText();
     if(bkQuickNow){ bkQuickNow = false; toast(how === 'folder' ? 'Backed up to your folder.' : how === 'shared' ? 'Backup sent.' : 'Backup saved to your Downloads folder.', true); }
     msg.textContent = (how === 'folder' ? 'Backup saved in the folder "' + fn + '" as ' + name + '.' : how === 'shared' ? 'Backup sent as ' + name + '.' : 'Backup file saved as ' + name + '. Look for it in your Downloads folder.' + (want && /Mac/.test(navigator.userAgent || '') ? ' This browser cannot open AirDrop by itself. In Finder, right-click the file, choose Share, then AirDrop. Safari can send it directly.' : '')) + tail; };
-  if(wantF){ (async () => { try{ const fh = await wantF.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(blob); await w.close(); done('folder', wantF.name); }catch(e){ downloadBlob(blob, name); done('saved'); } })(); }
-  else if(want) sendFile(blob, name, 'Prepared Pro backup').then(done); else { downloadBlob(blob, name); done('saved'); }
+  if(wantF){ (async () => { try{ const fh = await wantF.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(blob); await w.close(); for(const x of xs){ const f2 = await wantF.getFileHandle(x.name, {create:true}), w2 = await f2.createWritable(); await w2.write(x.blob); await w2.close(); } done('folder', wantF.name); }catch(e){ downloadBlob(blob, name); xs.forEach((x, i) => setTimeout(() => downloadBlob(x.blob, x.name), 600 * (i + 1))); done('saved'); } })(); }
+  else if(want) sendFile(blob, name, 'Prepared Pro backup', xs).then(done); else { downloadBlob(blob, name); xs.forEach((x, i) => setTimeout(() => downloadBlob(x.blob, x.name), 600 * (i + 1))); done('saved'); }
   document.getElementById('bkpw1').value = ''; document.getElementById('bkpw2').value = '';
 }
 const bkB64 = u8 => { let s = ''; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -9357,13 +9375,22 @@ function openBackup(){ bkUndoShow(); bkFolderRefresh(); try{ stMeterDraw(); }cat
 let bkQuickRestore = false;
 document.getElementById('bkfile').addEventListener('change', e => {
   if(bkQuickRestore){ bkQuickRestore = false; if(e.target.files && e.target.files[0]){ try{ const d0 = document.getElementById('bkdlg'); if(d0 && !d0.open) openBackup(); }catch(x){} } }
-  const file = e.target.files && e.target.files[0], msg = document.getElementById('bkmsg'), choice = document.getElementById('bkchoice');
+  const files = [...(e.target.files || [])], file = files[0], msg = document.getElementById('bkmsg'), choice = document.getElementById('bkchoice');
   choice.hidden = true; pendingImport = null; if(!file) return;
-  if(file.size > 150 * 1024 * 1024){ msg.textContent = 'That file is too large to be a Prepared Pro backup.'; return; }
-  file.text().then(t => {
-    let raw; try{ raw = JSON.parse(t); }catch(err){ msg.textContent = 'That file is not a Prepared Pro backup.'; return; }
+  if(files.some(f => f.size > 150 * 1024 * 1024)){ msg.textContent = 'That file is too large to be a Prepared Pro backup.'; return; }
+  Promise.all(files.map(f => f.text().then(t => { try{ return JSON.parse(t); }catch(err){ return null; } }, () => null))).then(all => {
+    if(all.some(x => !x)){ msg.textContent = 'One of those files is not a Prepared Pro backup.'; return; }
+    const pics = all.filter(x => x && x.app === 'preparedpro' && x.pictures === true), mains = all.filter(x => !(x && x.app === 'preparedpro' && x.pictures === true));
+    if(mains.length > 1){ msg.textContent = 'Choose one backup file at a time. If it has picture files, choose them together with it.'; return; }
+    const imgs = {}; pics.forEach(x => Object.assign(imgs, x.images || {}));
+    if(!mains.length){
+      const n = Object.keys(imgs).length; if(!n){ msg.textContent = 'Those picture files are empty.'; return; }
+      nbRestoreImages({nbImages:nbNormImages(imgs)}, false); document.getElementById('bkfile').value = '';
+      msg.textContent = 'Added ' + n + (n === 1 ? ' picture' : ' pictures') + ' back. Anything you already had was left as it was. If a note still shows a missing picture, add the other picture files too.'; return;
+    }
+    const raw = mains[0]; if(pics.length && raw && typeof raw === 'object' && !raw.encrypted) raw.images = Object.assign({}, raw.images || {}, imgs);
     bkHandleRaw(raw);
-  }, () => { msg.textContent = 'That file could not be read.'; });
+  });
 });
 /* ---------- 3.36: new templates ---------- */
 Object.assign(PM_B, {
@@ -12468,6 +12495,7 @@ function bkHandleRaw(raw){
     choice.innerHTML = bkChoiceHtml(ns);
     { const w = document.getElementById('bkuselaywrap'), c = document.getElementById('bkuselay'); if(c) c.checked = false; if(w) w.hidden = !(ns.dviews && ns.dviews.length); }
     msg.textContent = (raw && (raw.device || raw.exported) ? 'Backup ' + [raw.device ? 'from ' + raw.device : '', raw.exported ? bkStamp(raw.exported) : ''].filter(Boolean).join(', ') + '. ' : '') + 'Found ' + ns.projects.length + (ns.projects.length === 1 ? ' project' : ' projects') + (ns.series.length ? ' and ' + ns.series.length + (ns.series.length === 1 ? ' series' : ' series') : '') + '. You have ' + state.projects.length + ' now. Add them to what you have, or replace everything?' + (ns.sync ? ' Or press Sync: the newest change to each item wins, and things you deleted on either device stay deleted.' : '');
+    if(raw && raw.pictureParts && !Object.keys(ns.nbImages || {}).length) msg.textContent += ' Its pictures are kept in ' + raw.pictureParts + ' separate picture files. To bring them back with it, press Restore again and select this file together with the picture files. You can also add the pictures later by choosing just the picture files.';
     choice.hidden = false;
   }
 }
