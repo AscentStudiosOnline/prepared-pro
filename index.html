@@ -7197,7 +7197,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.423';
+const APP_VERSION = '3.424';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -12112,7 +12112,7 @@ function courseMail(p){
 /* ---------- Safe sync ----------
    Remembers when each item last changed (state.sync.t) and what was deleted (state.sync.d), so two devices can
    be combined without losing work: the newest change to each item wins, and a deletion wins over an older copy. */
-const SYNC_COLLS = ['projects', 'series', 'tools', 'contacts', 'groups', 'rooms', 'letters', 'lsent', 'toolbox', 'heads', 'catalog', 'track', 'places', 'shop', 'goals', 'coupons', 'lib', 'todo', 'templates', 'lines', 'dviews', 'nbn', 'nbf', 'routines', 'ledger', 'budgets', 'invoices', 'timelog', 'books', 'worth'];
+const SYNC_COLLS = ['projects', 'series', 'tools', 'contacts', 'groups', 'rooms', 'letters', 'lsent', 'toolbox', 'heads', 'catalog', 'trackCats', 'track', 'places', 'shop', 'goals', 'coupons', 'lib', 'todo', 'templates', 'lines', 'dviews', 'nbn', 'nbf', 'routines', 'ledger', 'budgets', 'invoices', 'timelog', 'books', 'worth'];
 const SYNC_ONE = ['layout', 'release', 'bringTemplate', 'shopMemo', 'mout', 'me', 'orgInfo'], SYNC_KEEP = 120 * 86400000;
 function syncMeta(){ if(!state.sync || typeof state.sync !== 'object' || Array.isArray(state.sync)) state.sync = {}; const m = state.sync; ['t', 'd', 'h'].forEach(k => { if(!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {}; }); return m; }
 function syncList(s, c){ if(c === 'nbn') return nbEnsure(s).notes; if(c === 'nbf') return nbEnsure(s).folders; if(!Array.isArray(s[c])) s[c] = []; return s[c]; }
@@ -12162,7 +12162,7 @@ function syncMerge(ns){
   state.projects.forEach(p => { if(p.seriesId && !state.series.some(z => z.id === p.seriesId)) p.seriesId = ''; });
   state.rooms = normRooms(state.rooms); state.lines = normLines(state.lines);
   state.groups = normGroups(state.groups, new Set((state.contacts || []).map(x => x.id)), new Set(state.rooms.map(x => x.id)));
-  state.dviews = dvNorm(state.dviews); dvChecked = state;
+  state.dviews = dvNorm(state.dviews); dvChecked = state; state.trackCats = trkCatNorm(state.trackCats);
   { nbEnsure(state); nbDedupe(state.nb); nbFixParents(state.nb.folders); const fid = new Set(state.nb.folders.map(x => x.id)), pid = new Set(state.projects.map(x => x.id)); state.nb.notes.forEach(n => { if(n.folder && !fid.has(n.folder)) n.folder = ''; if(n.proj && !pid.has(n.proj)) n.proj = ''; }); }
   if(!state.projects.some(p => p.id === state.selected)) state.selected = state.projects[0] ? state.projects[0].id : null;
   syncRebase(); return st;
