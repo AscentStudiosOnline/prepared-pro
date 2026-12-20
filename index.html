@@ -7205,7 +7205,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.435';
+const APP_VERSION = '3.436';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -9229,16 +9229,17 @@ function exportBackup(share, folder){
   const cb = document.getElementById('bkimgs');
   const ids = bkImgIds();
   if(cb && cb.checked && ids.size){
-    nbAllImgs().then(list => Promise.all(list.filter(r => ids.has(r.id)).map(r => nbToDataUrl(r.blob).then(d => [r.id, {d, n:r.name || '', w:r.w, h:r.h}])))).then(pairs => writeBackup(Object.fromEntries(pairs)), () => { document.getElementById('bkmsg').textContent = 'The pictures could not be read, so the backup was saved without them.'; writeBackup(null); });
+    nbAllImgs().then(async list => { const out = []; for(const r of list.filter(r => ids.has(r.id))){ const d = await nbToDataUrl(r.blob); out.push([r.id, {d, n:r.name || '', w:r.w, h:r.h}]); } return out; }).then(pairs => writeBackup(pairs), () => { document.getElementById('bkmsg').textContent = 'The pictures could not be read, so the backup was saved without them.'; writeBackup(null); });
   } else writeBackup(null);
 }
 function backupData(){
   syncScan();
   return {catalog:state.catalog || [], track:state.track || [], trackCats:state.trackCats || [], places:state.places || [], shop:state.shop || [], goals:goalNorm(state.goals), coupons:state.coupons || [], shopMemo:state.shopMemo || {}, mout:state.mout || {}, projects:state.projects, tools:state.tools || [], org:orgNorm(state.orgInfo), me:meNorm(state.me), toolbox:(state.toolbox || []).map(t => { const o = Object.assign({}, t); delete o.file; return o; }), series:state.series, bringTemplate:state.bringTemplate || [], templates:state.templates || [], contacts:state.contacts || [], groups:state.groups || [], rooms:state.rooms || [], lib:state.lib || [], todo:state.todo || [], routines:state.routines || [], ledger:state.ledger || [], budgets:state.budgets || [], invoices:state.invoices || [], books:state.books || [], worth:state.worth || [], timelog:state.timelog || [], release:state.release || {}, notebook:nbEnsure(state), lines:state.lines || [], letters:state.letters || [], lsent:state.lsent || [], heads:state.heads || [], dviews:dvEnsure(), layout:layShared(layAll(), true), sync:syncExport()};
 }
-function writeBackup(images){
-  const data = backupData();
-  const dev = bkDevice(), top = {app:'preparedpro', version:1, exported:new Date().toISOString(), data}; if(dev) top.device = dev; if(images) top.images = images;
+function writeBackup(pairs){
+  const data = backupData(), locked = !!(document.getElementById('bkpw1').value || document.getElementById('bkpw2').value), images = pairs && pairs.length ? true : null;
+  const dev = bkDevice(), top = {app:'preparedpro', version:1, exported:new Date().toISOString(), data}; if(dev) top.device = dev;
+  if(images && locked) top.images = Object.fromEntries(pairs);
   const pw1 = document.getElementById('bkpw1').value, pw2 = document.getElementById('bkpw2').value, msg = document.getElementById('bkmsg');
   if(pw1 || pw2){
     if(pw1 !== pw2){ msg.textContent = 'The two passwords do not match. Type them again.'; return; }
@@ -9247,7 +9248,8 @@ function writeBackup(images){
     bkEncrypt(JSON.stringify(top), pw1, top).then(env => bkSave(JSON.stringify(env), true, images, dev, top.exported), () => { msg.textContent = 'This browser cannot lock a backup here. Save it without a password, or try in Safari, Chrome or Edge.'; });
     return;
   }
-  bkSave(JSON.stringify(top, null, images ? 0 : 1), false, images, dev, top.exported);
+  if(images){ const head = JSON.stringify(top, null, 0), parts = [head.slice(0, -1) + ',"images":{']; pairs.forEach((q, i) => { parts.push((i ? ',' : '') + JSON.stringify(q[0]) + ':' + JSON.stringify(q[1])); q[1] = null; }); parts.push('}}'); bkSave(parts, false, images, dev, top.exported); return; }
+  bkSave(JSON.stringify(top, null, 1), false, images, dev, top.exported);
 }
 function bkDevice(){ const el = document.getElementById('bkdev'); let v = el ? el.value.trim().slice(0, 40) : ''; if(v){ try{ localStorage.setItem('pp.device', v); }catch(e){} } return v; }
 function bkDeviceGuess(){ let v = ''; try{ v = localStorage.getItem('pp.device') || ''; }catch(e){} if(v) return v; const u = navigator.userAgent || ''; return /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows PC' : /Linux/.test(u) ? 'Linux computer' : ''; }
@@ -9325,7 +9327,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 function bkSave(text, locked, images, dev, iso){
   const d = new Date(iso), p2 = n => String(n).padStart(2, '0'), stamp = ymd(d) + '-' + p2(d.getHours()) + p2(d.getMinutes());
   const name = bkAuto ? 'prepared-pro-auto-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getDay()] + '.json' : 'prepared-pro-backup' + (dev ? '-' + fileSlug(dev).toLowerCase() : '') + '-' + stamp + (locked ? '-locked' : '') + '.json'; bkAuto = false;
-  const blob = new Blob([text], {type:'application/json'}), want = bkWantShare, wantF = bkFolderH; bkWantShare = false; bkFolderH = null;
+  const blob = new Blob(Array.isArray(text) ? text : [text], {type:'application/json'}), want = bkWantShare, wantF = bkFolderH; bkWantShare = false; bkFolderH = null;
   const msg = document.getElementById('bkmsg'), tail = (images ? ' It includes your Notebook pictures.' : '') + (locked ? ' It is locked with your password.' : '');
   const done = (how, fn) => { document.getElementById('bkshbtn').hidden = how !== 'blocked';
     if(how === 'cancelled'){ bkQuickNow = false; msg.textContent = 'Nothing was sent. You can try again.'; return; }
