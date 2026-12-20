@@ -6238,7 +6238,8 @@ var V=[
 ['Things I Track: medicines, vehicles, home and pets','Video 8: The emergency kit',''],
 ['Notebook: ideas, notes and pictures','Video 9: The Notebook',''],
 ['Installing on your device','How to install Prepared Pro','https://youtu.be/UdHN8Aq3dJ4'],
-['Buying and your license code','Enter your license code','https://youtu.be/isM9pXjVwMA']];
+['Buying and your license code','Enter your license code','https://youtu.be/isM9pXjVwMA'],
+['+ Add and Recently added','Add anything','https://youtu.be/a9PvSo-8ZhA']];
 var root=document.getElementById('helpbody')||document.querySelector('main')||document;
 var secs=[].slice.call(root.querySelectorAll('details,section.hs'));
 function head(d){return d.tagName==='DETAILS'?d.querySelector('summary'):d.querySelector('h2');}
@@ -7199,7 +7200,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.429';
+const APP_VERSION = '3.430';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
