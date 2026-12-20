@@ -7215,7 +7215,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.440';
+const APP_VERSION = '3.441';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -9248,7 +9248,7 @@ function exportBackup(share, folder){
       const recs = list.filter(r => ids.has(r.id)), groups = []; let cur = [], sz = 0;
       recs.forEach(r => { const n = (r.blob && r.blob.size) || 0; if(cur.length && sz + n > BK_PART){ groups.push(cur); cur = []; sz = 0; } cur.push(r); sz += n; });
       if(cur.length) groups.push(cur);
-      if(groups.length > 1){ writeBackup(null, groups); return; }
+      if(groups.length > 1){ writeBackup(null, groups, !share && !folder); return; }
       const out = []; for(const r of (groups[0] || [])){ const d = await nbToDataUrl(r.blob); out.push([r.id, {d, n:r.name || '', w:r.w, h:r.h}]); }
       writeBackup(out);
     }).catch(() => { document.getElementById('bkmsg').textContent = 'The pictures could not be read, so the backup was saved without them.'; writeBackup(null); });
@@ -9258,11 +9258,19 @@ function backupData(){
   syncScan();
   return {catalog:state.catalog || [], track:state.track || [], trackCats:state.trackCats || [], places:state.places || [], shop:state.shop || [], goals:goalNorm(state.goals), coupons:state.coupons || [], shopMemo:state.shopMemo || {}, mout:state.mout || {}, projects:state.projects, tools:state.tools || [], org:orgNorm(state.orgInfo), me:meNorm(state.me), toolbox:(state.toolbox || []).map(t => { const o = Object.assign({}, t); delete o.file; return o; }), series:state.series, bringTemplate:state.bringTemplate || [], templates:state.templates || [], contacts:state.contacts || [], groups:state.groups || [], rooms:state.rooms || [], lib:state.lib || [], todo:state.todo || [], routines:state.routines || [], ledger:state.ledger || [], budgets:state.budgets || [], invoices:state.invoices || [], books:state.books || [], worth:state.worth || [], timelog:state.timelog || [], release:state.release || {}, notebook:nbEnsure(state), lines:state.lines || [], letters:state.letters || [], lsent:state.lsent || [], heads:state.heads || [], dviews:dvEnsure(), layout:layShared(layAll(), true), sync:syncExport()};
 }
-function writeBackup(pairs, groups){
+function writeBackup(pairs, groups, one){
   const data = backupData(), locked = !!(document.getElementById('bkpw1').value || document.getElementById('bkpw2').value), images = pairs && pairs.length ? true : null;
   const dev = bkDevice(), top = {app:'preparedpro', version:1, exported:new Date().toISOString(), data}; if(dev) top.device = dev;
   if(images && locked) top.images = Object.fromEntries(pairs);
   const pw1 = document.getElementById('bkpw1').value, pw2 = document.getElementById('bkpw2').value, msg = document.getElementById('bkmsg');
+  if(groups && one && !(pw1 || pw2)){
+    msg.textContent = 'Preparing your pictures...';
+    (async () => { const head = JSON.stringify(top, null, 0), parts = [head.slice(0, -1) + ',"images":{']; let k = 0;
+      for(const g of groups){ for(const r of g){ const d = await nbToDataUrl(r.blob); parts.push((k++ ? ',' : '') + JSON.stringify(r.id) + ':' + JSON.stringify({d, n:r.name || '', w:r.w, h:r.h})); } }
+      parts.push('}}'); bkSave(parts, false, true, dev, top.exported);
+    })().catch(() => { msg.textContent = 'The pictures could not be read, so nothing was saved. Untick the pictures box and try again.'; bkQuickNow = false; });
+    return;
+  }
   if(groups){
     if(pw1 || pw2){ msg.textContent = 'Your pictures are too many to lock into one file. Save without a password, or untick the pictures box and save again.'; bkQuickNow = false; return; }
     msg.textContent = 'Preparing your pictures...';
