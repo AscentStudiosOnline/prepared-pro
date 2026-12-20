@@ -5258,7 +5258,7 @@ document.getElementById('icsgo').addEventListener('click', () => {
   state.todo = normTodo(state.todo); save(); icsdlg.close(); render(true);
   toast('Added ' + use.length + (use.length === 1 ? ' appointment' : ' appointments') + ' to My Day' + (pick.length > use.length ? '. The rest did not fit.' : '.'), true, () => { state.todo = JSON.parse(prev); save(); render(true); });
 });
-document.addEventListener('change', e => { const t = e.target; if(!t || t.id !== 'icsfile' || !t.files || !t.files[0]) return; const f = t.files[0]; t.value = ''; if(f.size > 5e6){ toast('That file is too large for a calendar file.'); return; }
+document.addEventListener('change', e => { const t = e.target; if(!t || (t.id !== 'icsfile' && t.id !== 'icsfile2') || !t.files || !t.files[0]) return; const f = t.files[0]; t.value = ''; if(f.size > 5e6){ toast('That file is too large for a calendar file.'); return; }
   const r = new FileReader(); r.onload = () => icsOpenText(String(r.result || ''), f.name); r.onerror = () => toast('That file could not be read.'); r.readAsText(f); });
 
 /* ---------- Dictation in more boxes (3.148) ---------- */
@@ -7184,7 +7184,7 @@ async function verifyStoredLicense(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.421';
+const APP_VERSION = '3.422';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -8114,7 +8114,7 @@ function calMove(id, from, to){
 }
 function calRender(){
   const el = document.getElementById('callist');
-  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div><div class="btnrow" style="margin:6px 0 4px"><button type="button" class="btn ghost sm" data-a="cal-send">${calV === 'month' ? 'Choose what to send from this day' : calV === 'week' ? 'Choose what to send from this week' : 'Choose what to send to someone'}</button></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
+  el.innerHTML = `<div class="caltabs" role="tablist"><button type="button" class="ctab" role="tab" aria-selected="${calV === 'list'}" data-a="cal-view" data-v="list">List</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'week'}" data-a="cal-view" data-v="week">Week</button><button type="button" class="ctab" role="tab" aria-selected="${calV === 'month'}" data-a="cal-view" data-v="month">Month</button></div><div class="btnrow" style="margin:6px 0 4px"><button type="button" class="btn ghost sm" data-a="cal-send">${calV === 'month' ? 'Choose what to send from this day' : calV === 'week' ? 'Choose what to send from this week' : 'Choose what to send to someone'}</button> <label class="btn ghost sm" style="cursor:pointer">Bring in a calendar file<input type="file" id="icsfile2" accept=".ics,text/calendar" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>` + (calV === 'list' ? '' : calHolBox()) + (calV === 'month' ? calMonthHtml() : calV === 'week' ? calWeekHtml() : calListHtml());
   document.getElementById('calmsg').textContent = '';
   try{ if(pnl.list.some(p => p.kind === 'cal')) panesRender(true); }catch(e){}
 }
