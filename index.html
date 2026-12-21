@@ -1724,7 +1724,7 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 </dialog>
 <div id="splash" role="dialog" aria-label="Prepared Pro" hidden>
 <div class="sp"><img class="peak" src="icons/ascent-emblem.png" alt="" width="130" height="auto"><h2>Prepared Pro</h2><p class="studio">by Ascent Studios</p><p class="tag">Plan it, make it, deliver it</p><p class="lic" id="splic"></p>
-<div class="go"><button class="btn" id="spgo" data-a="splash-close">Open Prepared Pro</button><button class="btn ghost" data-a="splash-help">Help</button></div>
+<div class="go"><button class="btn" id="spgo" data-a="splash-close">Open Prepared Pro</button><button class="btn ghost" id="spcode" data-a="splash-code" hidden>I have a license code</button><button class="btn ghost" data-a="splash-help">Help</button></div>
 <p class="terms" id="spterms"></p></div>
 <p class="by"><b>Ascent Studios</b><span>&copy; 2026 Ascent Studios LLC. All rights reserved.</span><span id="spver"></span></p></div>
 <dialog id="helpdlg"><form method="dialog"><h2>Help</h2><p class="hint" style="font-size:15px;margin:0">Tap a heading to open it.</p><div class="btnrow" style="margin:8px 0"><a class="btn ghost sm" href="https://www.youtube.com/playlist?list=PLZ5lmzCjqGoA" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Watch the how-to videos</a> <button type="button" class="btn ghost sm" data-a="check-update">Check for updates now</button> <button type="button" class="btn ghost sm" data-a="tour">Take the picture tour</button> <button type="button" class="btn ghost sm" data-a="guides-show">Show the &ldquo;in 5 minutes&rdquo; guides again</button></div><div id="helpbody"><div class="hsearchw"><input type="search" id="hsearch" placeholder="Search Help, for example: backup, letters, license" aria-label="Search Help" autocomplete="off"><p class="hint" id="hsnone" hidden>Nothing found. Try one word, such as backup.</p></div><div class="hcards"><button type="button" class="hcard" data-hg="hg-1"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-talk"/></svg><span>Talks and lessons</span></button><button type="button" class="hcard" data-hg="hg-2"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-write"/></svg><span>Writing and research</span></button><button type="button" class="hcard" data-hg="hg-3"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-meet"/></svg><span>Meetings and events</span></button><button type="button" class="hcard" data-hg="hg-4"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-people"/></svg><span>People</span></button><button type="button" class="hcard" data-hg="hg-5"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-money"/></svg><span>Money and shopping</span></button><button type="button" class="hcard" data-hg="hg-6"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-note"/></svg><span>Notes and journal</span></button></div><h3 class="hgrp" id="hg-0"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-flag"/></svg>Start here</h3><details open><summary>Getting started</summary><p>Prepared Pro keeps everything you are preparing in one place, on your own device. Five steps get you going.</p><ol><li><b>Choose your setup.</b> The first time you open it on a device, a short tour ends with Choose your setup. Pick the kind of work you do, and you land on My Day with a Start here card. To change it later, press Settings in the left column, then Getting started, then Choose your setup. The + Add button at the top of the left column asks What are you adding?</li><li><b>Start a project.</b> Press New project, give it a name, choose what you are preparing, and set the date it is due. Each kind starts with a checklist that fits it.</li><li><b>Open My Day.</b> My Day shows what is late, what is due today and what is coming this week, with the three colors explained in What the colors mean. The Overview has a Start anywhere section, so you do not have to work in order.</li><li><b>Add your people and notes.</b> Contacts keeps the people you write to and meet. The Notebook keeps your own notes and journal. Both can be linked to your projects.</li><li><b>Back up.</b> Everything is saved on your own device as you go. Now and then, press Backup and restore to save a copy, and use Sync Now! to move your work between your own devices.</li></ol><p>Looking for something? Use the search box at the top of this window. What is new is in the next section, and your computer or phone is covered in Windows, Android and Linux.</p></details><details><summary>What is new</summary><p>3.392: The Dictate button is removed from the Journal and Notebook note window, because on the iPad the words did not show until the note was closed and reopened. To speak into a note, press the microphone key on your keyboard, which works in the note on the iPad. Dictate stays in the other boxes. Tested in Chromium only; please check on the iPad.</p>
@@ -1813,6 +1813,16 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 <ol style="margin:0;padding-left:22px;line-height:1.7"><li>Press the <b>Share</b> button in Safari (a square with an arrow pointing up).</li><li>Scroll and press <b>Add to Home Screen</b>.</li><li>Press <b>Add</b>, then open Prepared Pro from your Home Screen.</li></ol>
 <p class="hint" style="margin:0;font-size:14px">Already made projects here? Press Backup and restore first, and restore the file inside the installed app.</p>
 <div class="row"><span class="spacer"></span><button class="btn ghost" value="later" type="submit">Remind me later</button><button class="btn" value="done" type="submit">Got it</button></div></form></dialog>
+<dialog id="gatedlg">
+  <div style="max-width:460px">
+    <h2>Prepared Pro</h2>
+    <p class="hint" style="font-size:15px">Enter your license code to begin. It works without an internet connection, and you enter it once on each of your own devices.</p>
+    <p style="margin:0 0 10px"><a class="btn" id="gatebuylink" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;line-height:24px">Get a license code</a></p>
+    <label class="f">License code<textarea id="gatecode" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the code from your receipt"></textarea></label>
+    <p id="gatemsg" role="status" class="hint" style="font-size:14px"></p>
+    <div class="row"><span class="spacer"></span><button type="button" class="btn" data-a="gate-go">Activate</button></div>
+  </div>
+</dialog>
 <dialog id="ugdlg">
   <form method="dialog" id="ugform">
     <h2 id="ugtitle">License code</h2>
@@ -7183,6 +7193,8 @@ function tmAct(a, b){
 const BUY_URL = 'https://ascentstudios.online';
 // Public half of the signing key. Codes are made with the private half, which never goes in this file.
 const LICENSE_PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"hPOhJg5aM4HjinQqAJd3HSCX8gL_Ed_TBOZGON7fxj0","y":"CT7nI5OMlHtwnpeoVvqxGOar7ytc2IQt_0OyDlPGE6Y"};
+const REQUIRE_CODE = false; /* the store build sets this to true: the app stays locked until a license code is entered */
+let gateWait = !!state.license, gateHold = false;
 const licensed = () => !!ui.licensed;
 /* Sharing a project or template as a file is part of the one version. */
 const shareOn = () => true;
@@ -7205,10 +7217,25 @@ async function checkCodeFull(raw){
   }catch(e){ if(e && e.message === 'nocrypto') throw e; return null; }
 }
 async function verifyStoredLicense(){
-  const code = state.license; if(!code) return;
-  let r = null; try{ r = await checkCodeFull(code); }catch(e){ return; }
+  const code = state.license; if(!code){ gateWait = false; try{ gateDraw(); }catch(e){} return; }
+  let r = null; try{ r = await checkCodeFull(code); }catch(e){ gateWait = false; try{ gateDraw(); }catch(x){} return; }
   if(r){ ui.licensed = r.id; } else { delete state.license; save(); }
-  render(true);
+  gateWait = false; render(true); try{ gateDraw(); }catch(e){}
+}
+function gateDraw(){
+  const g = document.getElementById('gatedlg'); if(!g) return;
+  const lock = REQUIRE_CODE && !licensed() && !gateWait && !gateHold;
+  if(lock && !g.open){ const a = document.getElementById('gatebuylink'), u = cleanUrl(BUY_URL); if(a){ a.hidden = !u; if(u) a.href = u; } g.showModal(); }
+  else if(!lock && g.open) g.close();
+}
+{ const g = document.getElementById('gatedlg'); if(g){ g.addEventListener('cancel', e => { if(REQUIRE_CODE && !licensed()) e.preventDefault(); }); g.addEventListener('close', () => setTimeout(() => { try{ gateDraw(); }catch(e){} }, 0)); } }
+async function gateGo(){
+  const msg = document.getElementById('gatemsg'), f = document.getElementById('gatecode'), raw = f.value;
+  if(!raw.trim()){ msg.textContent = 'Paste your license code first.'; return; }
+  msg.textContent = 'Checking the code...';
+  let id; try{ const r = await checkCodeFull(raw); id = r ? r.id : null; }catch(e){ msg.textContent = 'Activation needs a secure web address (one that starts with https). Open the app from your website and try again.'; return; }
+  if(!id){ msg.textContent = 'That code did not work. Check that you pasted all of it, with nothing missing at the start or end.'; return; }
+  state.license = String(raw).replace(/\s+/g, ''); ui.licensed = id; save(); f.value = ''; msg.textContent = ''; render(true); licenseStatusLine(); gateDraw(); toast('License active. Thank you!', true);
 }
 
 /* Start screen and Help */
@@ -7396,19 +7423,21 @@ function splashStatus(){
   const el = document.getElementById('splic'); if(!el) return;
   el.textContent = licensed() ? 'License active' : 'Enter your license code';
   const ok = eulaOk();
-  document.getElementById('spgo').textContent = ok ? 'Open Prepared Pro' : 'I agree. Open Prepared Pro';
+  const lk = REQUIRE_CODE && !licensed(), sc = document.getElementById('spcode');
+  document.getElementById('spgo').textContent = lk ? (ok ? 'Purchase Prepared Pro' : 'I agree. Purchase Prepared Pro') : (ok ? 'Open Prepared Pro' : 'I agree. Open Prepared Pro');
+  if(sc){ sc.hidden = !lk; sc.textContent = ok ? 'I have a license code' : 'I agree. I have a license code'; }
   document.getElementById('spterms').innerHTML = ok ? '<button type="button" class="link" data-a="eula">License agreement and copyright</button>' : 'By pressing the button you agree to the <button type="button" class="link" data-a="eula">License Agreement</button>. Please read it first.';
 }
 let splashAuto = 0;
 function showSplash(manual){
-  splashStatus(); clearTimeout(splashHide); clearTimeout(splashAuto); splash.classList.remove('out'); splash.hidden = false;
+  splashStatus(); clearTimeout(splashHide); clearTimeout(splashAuto); splash.classList.remove('out'); splash.hidden = false; gateHold = true; try{ gateDraw(); }catch(e){}
   setTimeout(() => { const b = document.getElementById('spgo'); if(b) b.focus({preventScroll:true}); }, 0);
 }
 function hideSplash(accept){
   if(splash.hidden) return; clearTimeout(splashAuto);
   if(accept && !eulaOk()) eulaAccept();
   splash.classList.add('out');
-  splashHide = setTimeout(() => { splash.hidden = true; afterSplash(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 500);
+  splashHide = setTimeout(() => { splash.hidden = true; gateHold = false; try{ gateDraw(); }catch(e){} afterSplash(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 500);
 }
 document.addEventListener('keydown', e => { if(!splash.hidden && e.key === 'Escape' && eulaOk() && !eulaDlg.open) hideSplash(); });
 const ugdlg = document.getElementById('ugdlg'), ugform = document.getElementById('ugform');
@@ -19283,7 +19312,8 @@ document.addEventListener('click', e => {
   else if(a === 'help'){ helpdlg.showModal(); }
   else if(a === 'eula'){ eulaDlg.showModal(); }
   else if(a === 'email-support'){ supportMail(); }
-  else if(a === 'splash-close'){ hideSplash(true); }
+  else if(a === 'splash-close'){ if(REQUIRE_CODE && !licensed()){ const u = cleanUrl(BUY_URL); if(!eulaOk()) eulaAccept(); if(u) window.open(u, '_blank', 'noopener'); } hideSplash(true); }
+  else if(a === 'splash-code'){ hideSplash(true); }
   else if(a === 'splash-help'){ clearTimeout(splashAuto); helpdlg.showModal(); }
   else if(a === 'colors-reset'){ const cv = dvCur(), old = JSON.stringify(cv.look || null); colorsSet(cv, {theme:'auto', accent:'orig', bgc:'orignavy', pnc:'orignavy', depth:'soft', wall:''}); lookApply(); save(); try{ swDraw(); openAppearance(); }catch(x){}
     toast('Done. ' + cv.name + ' has the default Prepared Pro colors.', true, () => { try{ const o = JSON.parse(old); if(o) cv.look = o; else delete cv.look; lookApply(); save(); try{ swDraw(); openAppearance(); }catch(x){} }catch(x){} }); }
@@ -19376,6 +19406,7 @@ document.addEventListener('click', e => {
   else if(a === 'ai-copy' && aictx){ copyText(aiform.prompt.value, 'Copied. Paste it into your AI.'); }
   else if(a === 'ai-apply'){ aiApply(); }
   else if(a === 'lic-activate'){ activateLicense(); }
+  else if(a === 'gate-go'){ gateGo(); }
   else if(a === 'lic-remove'){ ask('Remove the license code from this device? You can enter it again at any time.', 'Remove code', () => { delete state.license; ui.licensed = false; save(); render(true); ugdlg.close(); toast('Code removed from this device.', true); }); }
   else if(a === 'bk-quick'){ bkQuick(); }
   else if(a === 'bk-quick-restore'){ const f = document.getElementById('bkfile'); if(f){ f.value = ''; bkQuickRestore = true; f.click(); } }
