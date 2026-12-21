@@ -403,6 +403,8 @@ dialog{width:min(calc(520px * var(--z)),92vw)}@media (min-width:900px){body.calc
 #lkoff,#lkon,#lkchange{display:grid;gap:10px}
 #lkoff[hidden],#lkon[hidden],#lkchange[hidden]{display:none}
 dialog form{position:relative}
+#gatedlg::backdrop{background:var(--bg);opacity:1}
+#gatedlg .xbtn{display:none !important}
 dialog .xbtn{position:absolute;top:16px;right:16px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
 dialog.sbs.on{width:min(calc(1080px * var(--z)),96vw)}
 dialog.sbs.on form{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
@@ -1814,14 +1816,14 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 <p class="hint" style="margin:0;font-size:14px">Already made projects here? Press Backup and restore first, and restore the file inside the installed app.</p>
 <div class="row"><span class="spacer"></span><button class="btn ghost" value="later" type="submit">Remind me later</button><button class="btn" value="done" type="submit">Got it</button></div></form></dialog>
 <dialog id="gatedlg">
-  <div style="max-width:460px">
+  <form method="dialog" id="gateform" onsubmit="return false">
     <h2>Prepared Pro</h2>
     <p class="hint" style="font-size:15px">Enter your license code to begin. It works without an internet connection, and you enter it once on each of your own devices.</p>
-    <p style="margin:0 0 10px"><a class="btn" id="gatebuylink" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;line-height:24px">Get a license code</a></p>
+    <p style="margin:0 0 12px"><a class="btn" id="gatebuylink" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;line-height:24px">Get a license code</a></p>
     <label class="f">License code<textarea id="gatecode" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the code from your receipt"></textarea></label>
     <p id="gatemsg" role="status" class="hint" style="font-size:14px"></p>
     <div class="row"><span class="spacer"></span><button type="button" class="btn" data-a="gate-go">Activate</button></div>
-  </div>
+  </form>
 </dialog>
 <dialog id="ugdlg">
   <form method="dialog" id="ugform">
@@ -5298,7 +5300,7 @@ document.addEventListener('change', e => { const t = e.target; if(!t || (t.id !=
 let dkN = 0;
 function dictInject(root){
   if(!DICT_SR || !root) return;
-  root.querySelectorAll('textarea').forEach(t => { if(t.dataset.dk || t.id === 'ktext' || t.id === 'scrtext' || t.closest('#ugform') || t.closest('#oform') || t.readOnly || t.disabled) return;
+  root.querySelectorAll('textarea').forEach(t => { if(t.dataset.dk || t.id === 'ktext' || t.id === 'scrtext' || t.closest('#ugform') || t.closest('#gatedlg') || t.closest('#oform') || t.readOnly || t.disabled) return;
     t.dataset.dk = 'dk' + (++dkN); t.insertAdjacentHTML('afterend', dictBtn('[data-dk="' + t.dataset.dk + '"]').replace('class="btn ghost sm dictbtn', 'style="margin-top:6px;align-self:flex-start" class="btn ghost sm dictbtn')); });
 }
 
@@ -6301,7 +6303,7 @@ function srch(){var hr=heads.length?heads[0].parentNode:root;hr.classList.toggle
 })();
 /* A Close button in the top-right corner of every pop-up window */
 document.querySelectorAll('dialog').forEach(d => {
-  if(['cdlg','wddlg','eula'].includes(d.id) || d.querySelector('.xcl')) return;
+  if(['cdlg','wddlg','eula','gatedlg'].includes(d.id) || d.querySelector('.xcl')) return;
   const f = d.querySelector('form'), h = d.querySelector('h2'); if(!f || !h) return;
   const w = document.createElement('div'); w.className = 'xcl'; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Close'; b.setAttribute('aria-label', 'Close this window');
   b.addEventListener('click', () => { const ev = new Event('cancel', {cancelable:true}); d.dispatchEvent(ev); if(!ev.defaultPrevented && d.open) d.close(); });
