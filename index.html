@@ -7207,7 +7207,7 @@ const BUY_URL = 'https://ascentstudios.store/product/prepared-pro/';
 // Public half of the signing key. Codes are made with the private half, which never goes in this file.
 const LICENSE_PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"GAmdWp5B7QGUSpGeZk1xZlC-QqO3I6WifOstjxAEFzw","y":"cnAb9h1Ll3xmbLCTC7sUiTV4TlK8FM-FA4zYKy1LvEE"};
 const REQUIRE_CODE = false; /* the store build sets this to true: the app stays locked until a license code is entered */
-let gateWait = !!state.license, gateHold = false;
+let gateWait = !!state.license, gateHold = false, gateAfter = false;
 const licensed = () => !!ui.licensed;
 /* Sharing a project or template as a file is part of the one version. */
 const shareOn = () => true;
@@ -7249,6 +7249,7 @@ async function gateGo(){
   let id; try{ const r = await checkCodeFull(raw); id = r ? r.id : null; }catch(e){ msg.textContent = 'Activation needs a secure web address (one that starts with https). Open the app from your website and try again.'; return; }
   if(!id){ msg.textContent = 'That code did not work. Check that you pasted all of it, with nothing missing at the start or end.'; return; }
   state.license = String(raw).replace(/\s+/g, ''); ui.licensed = id; save(); f.value = ''; msg.textContent = ''; render(true); licenseStatusLine(); gateDraw(); toast('License active. Thank you!', true);
+  if(gateAfter){ gateAfter = false; setTimeout(afterSplash, 600); }
 }
 
 /* Start screen and Help */
@@ -7398,6 +7399,7 @@ function makeExample(){
   toast('Here is an example. Look around. When you are done, press Delete this example near the top of the project.', true);
 }
 function afterSplash(){
+  if(REQUIRE_CODE && !licensed() && !gateWait){ gateAfter = true; return; }
   try{ ledCatchUp(true); }catch(e){}
   try{ if(!navigator.webdriver && tourDue()){ tourFirst = true; tourOpen(); return; } }catch(e){}
   try{ if(startAsk()) return; }catch(e){}
