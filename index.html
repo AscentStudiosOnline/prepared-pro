@@ -4465,6 +4465,11 @@ function tplLinksHtml(p){
   const l = TPL_LINKS[p.tplId]; if(!l) return '';
   return '<div class="btnrow" style="margin:8px 0 0">' + l.map(x => '<button class="btn ghost sm" data-a="' + x[1] + '" data-pid="' + p.id + '">' + esc(x[0]) + '</button>').join('') + '</div>';
 }
+function cfTile(p, T){
+  let ni = 0, nf = 0; try{ if(!nbLocked()) nbEnsure(state).notes.forEach(n => { if(n.proj === p.id){ ni += (n.imgs || []).length; nf += (n.files || []).length; } }); }catch(e){}
+  const has = !!(p.cover && coverOk(p.cover)), bits = [has ? 'Cover added' : 'No cover yet']; if(ni) bits.push(ni + (ni === 1 ? ' picture' : ' pictures')); if(nf) bits.push(nf + (nf === 1 ? ' file' : ' files'));
+  return T('Covers, pictures and files', bits.join('. '), 'data-a="cf-go"');
+}
 function startPanel(p, counts){
   const ex = p.extras || {};
   const T = (label, c, attrs, cls) => `<button class="tile${cls || ''}" ${attrs}><b>${esc(label)}</b><span>${esc(c || '')}</span></button>`;
@@ -4486,7 +4491,7 @@ function startPanel(p, counts){
         big = T('The big picture', String((p.brief || {}).message || '').trim() ? 'Written' : 'Not yet', 'data-a="edit-brief"'), cost = T('Costs', (p.money && p.money.entries.length) ? mnFmt(p.money.entries.filter(e => e.kind !== 'in').reduce((a, e) => a + e.amount, 0)) + ' spent' : 'Track what it costs', 'data-a="mn-open" data-pid="' + p.id + '"'),
         let_ = T('Letters', (state.letters || []).filter(l => l.pid === p.id).length ? (state.letters || []).filter(l => l.pid === p.id).length + ' for this project' : 'Write or merge letters', 'data-a="lt-open" data-pid="' + p.id + '"'),
         more = [T('Prompt maker', pmKit(p).p.length + ' ready-made requests for your AI', 'data-a="pmk-open"'), epTile(p, T), rlTile(p, T)].concat(rest).filter(Boolean), narrow = window.matchMedia && window.matchMedia('(max-width:700px)').matches;
-        return '<div class="tiles">' + big + core.join('') + cost + let_ + '</div>' + (more.length ? '<details class="moretiles" style="margin-top:12px"' + (narrow ? '' : ' open') + '><summary><b>More for this project</b> <span class="hint">(' + more.length + ')</span></summary><div class="tiles" style="margin-top:8px">' + more.join('') + '</div></details>' : ''); })()}
+        return '<div class="tiles">' + big + core.join('') + cost + let_ + cfTile(p, T) + '</div>' + (more.length ? '<details class="moretiles" style="margin-top:12px"' + (narrow ? '' : ' open') + '><summary><b>More for this project</b> <span class="hint">(' + more.length + ')</span></summary><div class="tiles" style="margin-top:8px">' + more.join('') + '</div></details>' : ''); })()}
       ${offHtml(off, p, T)}${(() => { const hn = (p.hidden || []).filter(k => allPagesFor(p).includes(k)).length; return hn ? '<p class="hint" style="margin:14px 0 0">' + hn + (hn === 1 ? ' page is' : ' pages are') + ' hidden. <button class="link" data-a="edit-extras">Show them</button></p>' : ''; })()}</div>`;
 }
 function projConnectedPanel(p){
@@ -4504,15 +4509,21 @@ function projConnectedPanel(p){
     + (mts.length ? '<h3 class="grp">Meetings</h3>' + pgRow('meetings', mts.length + (mts.length === 1 ? ' meeting' : ' meetings'), mts.slice(0, 3).map(m => m.name).join('; ') + (mts.length > 3 ? '; and more' : '')) : '') + '<div class="btnrow" style="margin:10px 0 0"><button type="button" class="btn sm" data-a="td-newp" data-pid="' + esc(p.id) + '">Add a to-do for this project</button></div>' + '</div>';
 }
 function projNotesPanel(p){
-  if(nbLocked()) return '';
-  const list = nbEnsure(state).notes.filter(n => n.proj === p.id || (n.rel || []).includes(p.id)).sort((a, b) => String(b.updated).localeCompare(String(a.updated)) || a.title.localeCompare(b.title));
-  if(!list.length) return '';
+  const locked = nbLocked(), hasCover = !!(p.cover && coverOk(p.cover));
+  const list = locked ? [] : nbEnsure(state).notes.filter(n => n.proj === p.id || (n.rel || []).includes(p.id)).sort((a, b) => String(b.updated).localeCompare(String(a.updated)) || a.title.localeCompare(b.title));
   const shown = list.slice(0, 8), more = list.length - shown.length;
-  return `<div class="panel" id="projnotes"><h3>Notes from my Notebook</h3>
+  const cnt = (n, k, one, many) => n[k] && n[k].length ? '. ' + n[k].length + ' ' + (n[k].length === 1 ? one : many) : '';
+  const coverRow = `<div class="crow2"><div class="cwrap">${hasCover ? '<img src="' + p.cover + '" alt="" style="width:48px;height:72px;object-fit:cover;border-radius:4px;flex:none;margin-right:10px">' : ''}<div style="min-width:0"><b>Front cover</b><span class="cat">${hasCover ? 'Shown at the top of this page.' : 'Not added yet. Choose a JPEG or PNG picture, or drag one onto this page.'}</span></div></div><div class="nbbtns"><button class="btn ghost" data-a="pm-cover" data-id="${p.id}">${hasCover ? 'Change cover' : 'Add cover picture'}</button>${hasCover ? '<button class="btn ghost" data-a="pm-covx" data-id="' + p.id + '">Remove</button>' : ''}</div></div>`;
+  return `<div class="panel" id="projnotes"><h3>Covers, pictures and files</h3>
+      <p class="hint" style="margin:0 0 8px">Keep the front cover, the back cover, pictures and files for this project together here. Pictures and files are kept on this device and go into your backup.</p>
+      ${coverRow}
+      <div class="btnrow" style="margin:10px 0 0"><button class="btn ghost" data-a="nb-newp" data-kind="pics" data-id="${p.id}">Add back cover or pictures</button><button class="btn ghost" data-a="nb-newp" data-kind="files" data-id="${p.id}">Attach a file</button></div>
+      <p class="hint" style="margin:6px 0 0">A file can be a PDF, Word, Excel, PowerPoint, text or CSV file, up to 4 MB each. Each place holds up to 12 pictures and 12 files.${p.mode === 'write' ? ' To bring a manuscript in as sections you can work on, use Import a draft on the Outline page.' : ''}</p>
+      ${list.length ? `<h3 class="grp" style="margin-top:14px">Notes and attachments</h3>
       <p class="hint" style="margin:0 0 8px">${list.length} ${list.length === 1 ? 'note is' : 'notes are'} filed under or connected to this project.</p>
-      ${shown.map(n => `<div class="crow2"><div class="cwrap"><div style="min-width:0"><b>${esc(n.title)}</b><span class="cat">${esc(fmtDate(n.updated))}${n.imgs && n.imgs.length ? '. ' + n.imgs.length + (n.imgs.length === 1 ? ' picture' : ' pictures') : ''}</span>${n.text ? '<span class="cat">' + esc(nbSnippet(n.text)) + '</span>' : ''}</div></div><div class="nbbtns"><button class="btn ghost" data-a="nb-open" data-id="${n.id}">Open</button><button class="btn ghost" data-a="pn-open" data-k="note" data-ref="${n.id}">Pin to side</button></div></div>`).join('')}
-      ${more > 0 ? `<p class="hint" style="margin:8px 0 0">and ${more} more in the Notebook.</p>` : ''}
-      <div class="btnrow" style="margin-top:10px"><button class="btn ghost" data-a="nb-newp" data-id="${p.id}">New note for this project</button><button class="btn ghost" data-a="nb-openfolder" data-id="${p.id}">See all in the Notebook</button></div></div>`;
+      ${shown.map(n => `<div class="crow2"><div class="cwrap"><div style="min-width:0"><b>${esc(n.title)}</b><span class="cat">${esc(fmtDate(n.updated))}${cnt(n, 'imgs', 'picture', 'pictures')}${cnt(n, 'files', 'file', 'files')}</span>${n.text ? '<span class="cat">' + esc(nbSnippet(n.text)) + '</span>' : ''}</div></div><div class="nbbtns"><button class="btn ghost" data-a="nb-open" data-id="${n.id}">Open</button><button class="btn ghost" data-a="pn-open" data-k="note" data-ref="${n.id}">Pin to side</button></div></div>`).join('')}
+      ${more > 0 ? `<p class="hint" style="margin:8px 0 0">and ${more} more in the Notebook.</p>` : ''}` : ''}
+      <div class="btnrow" style="margin-top:10px"><button class="btn ghost" data-a="nb-newp" data-id="${p.id}">New note for this project</button>${list.length ? '<button class="btn ghost" data-a="nb-openfolder" data-id="' + p.id + '">See all in the Notebook</button>' : ''}</div></div>`;
 }
 function overviewExtras(p){
   const L = [];
@@ -7244,7 +7255,7 @@ async function gateGo(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.444';
+const APP_VERSION = '3.445';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -13237,7 +13248,9 @@ function nbPickDraw(){
 function nbAction(a, b){
   const id = b.dataset.id;
   if(nbLocked() && a !== 'nb-imgview' && a !== 'nb-imgdel' && a !== 'nb-imgdl'){ openLicense('notebook'); return; }
-  if(a === 'nb-new') openNote(''); else if(a === 'nb-newp'){ openNote(''); if(state.projects.some(q => q.id === id)) nbform.folder.value = 'p:' + id; } else if(a === 'nb-openfolder'){ if(!state.projects.some(q => q.id === id)) return; ui.nbf = 'p:' + id; ui.nbq = ''; ui.nbt = ''; ui.notebook = true; ui.series = null; ui.contacts = false; ui.meetings = false; ui.menu = false; save(); render(); window.scrollTo(0, 0); } else if(a === 'nb-news'){ openNote(''); if((state.series || []).some(q => q.id === id)) nbform.folder.value = 's:' + id; } else if(a === 'nb-openser'){ if(!(state.series || []).some(q => q.id === id)) return; ui.nbf = 's:' + id; ui.nbq = ''; ui.nbt = ''; ui.notebook = true; ui.series = null; ui.contacts = false; ui.meetings = false; ui.menu = false; save(); render(); window.scrollTo(0, 0); } else if(a === 'nb-open') openNote(id); else if(a === 'nb-addto') openNbAdd(id);
+  if(a === 'nb-new') openNote(''); else if(a === 'nb-newp'){ const kind = b.dataset.kind, ttl = kind === 'pics' ? 'Back cover and pictures' : kind === 'files' ? 'Manuscript and files' : '', isP = state.projects.some(q => q.id === id), ex = ttl && isP ? nbEnsure(state).notes.find(n => n.proj === id && n.title === ttl) : null;
+    if(ex) openNote(ex.id); else { openNote(''); if(isP){ nbform.folder.value = 'p:' + id; if(ttl) nbform.title.value = ttl; } }
+    if(kind){ const nd = document.getElementById('nbdlg'); if(nd && nd.open){ const inp = document.getElementById(kind === 'pics' ? 'nbfile' : 'nbfileadd'); try{ inp.click(); }catch(e){} } } } else if(a === 'nb-openfolder'){ if(!state.projects.some(q => q.id === id)) return; ui.nbf = 'p:' + id; ui.nbq = ''; ui.nbt = ''; ui.notebook = true; ui.series = null; ui.contacts = false; ui.meetings = false; ui.menu = false; save(); render(); window.scrollTo(0, 0); } else if(a === 'nb-news'){ openNote(''); if((state.series || []).some(q => q.id === id)) nbform.folder.value = 's:' + id; } else if(a === 'nb-openser'){ if(!(state.series || []).some(q => q.id === id)) return; ui.nbf = 's:' + id; ui.nbq = ''; ui.nbt = ''; ui.notebook = true; ui.series = null; ui.contacts = false; ui.meetings = false; ui.menu = false; save(); render(); window.scrollTo(0, 0); } else if(a === 'nb-open') openNote(id); else if(a === 'nb-addto') openNbAdd(id);
   else if(a === 'nb-fnew') openNbFolder(''); else if(a === 'nb-fsub') openNbFolder('', ui.nbf); else if(a === 'nb-fedit') openNbFolder(ui.nbf);
   else if(a === 'nb-view'){ ui.nbf = b.dataset.v || ''; ui.nbt = ''; ui.nbq = ''; ui.nbpl = 48; ui.nbrail = false; render(true); document.getElementById('main').scrollTop = 0; }
   else if(a === 'nb-rail'){ ui.nbrail = !ui.nbrail; render(true); }
@@ -19467,6 +19480,7 @@ document.addEventListener('click', e => {
   else if(a === 'add-tool'){ openTool(); }
   else if(a === 'edit-tool'){ openTool(b.dataset.id); }
   else if(a === 'copy-ai' && p){ copyText(aiSummary(p), 'Copied. Paste it into your AI.'); }
+  else if(a === 'cf-go'){ const el = document.getElementById('projnotes'); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); const f = el.querySelector('button'); if(f) setTimeout(() => f.focus({preventScroll:true}), 350); } }
   else if(a === 'jump'){ ui.page = 'checklist'; ui.filter = 'all'; render(); const el = document.getElementById('cat-'+b.dataset.cat.replace(/[^a-z0-9]+/gi,'-')); if(el) el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'}); }
 });
 
