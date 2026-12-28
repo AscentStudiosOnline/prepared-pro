@@ -1112,6 +1112,16 @@ h4.kitg{margin:16px 0 4px;font-size:15px}.colh{display:flex;align-items:center;g
 }
 
 /* Start screen and Help */
+#trialwrap{position:fixed;z-index:8500;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 104px));display:grid;gap:12px}
+#trialwrap[hidden]{display:none!important}
+#trialbar{background:var(--bg);color:var(--ink);border:1px solid var(--line,#B79A4B);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;display:grid;gap:8px}
+#trialbar .tt{font-weight:600;font-size:15px}
+#trialbar .tb{display:flex;gap:8px}#trialbar .tb .btn{flex:1;min-height:40px;padding:6px 8px;font-size:14px}
+#trialtip{position:relative;background:#C9A646;color:#14243A;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.35;box-shadow:var(--shadow);order:-1}
+#trialtip[hidden]{display:none!important}
+#trialtip:after{content:"";position:absolute;left:22%;bottom:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#C9A646}
+#trialtip .btn{margin-top:8px;min-height:36px;padding:4px 12px;background:#14243A;border-color:#14243A;color:#fff;font-size:14px}
+@media (min-width:900px){#trialwrap{left:330px}}
 #splash{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:24px;color:#F2F6F3;text-align:center;background:radial-gradient(ellipse at 50% 38%,#162F4D 0%,#162F4D 45%,#0E2037 100%);overflow:hidden;transition:opacity .5s ease}
 #splash[hidden]{display:none!important}
 #splash.out{opacity:0;pointer-events:none}
@@ -1724,9 +1734,10 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
     <div class="row"><span class="spacer"></span><button class="btn ghost" value="close" formnovalidate type="submit">Close</button></div>
   </form>
 </dialog>
+<div id="trialwrap" hidden><div id="trialtip" role="status" hidden><b id="tiptxt"></b> When you are ready, tap <b>Buy now</b> to purchase. Your license code comes by email. Then tap <b>I have my code</b> to register.<br><button type="button" class="btn" data-a="trial-tipx">Got it</button></div><div id="trialbar"><span class="tt" id="trialtxt"></span><div class="tb"><button type="button" class="btn" id="trialbuy" data-a="trial-buy">Buy now</button><button type="button" class="btn ghost" data-a="trial-code">I have my code</button></div></div></div>
 <div id="splash" role="dialog" aria-label="Prepared Pro" hidden>
 <div class="sp"><img class="peak" src="icons/ascent-emblem.png" alt="" width="130" height="auto"><h2>Prepared Pro</h2><p class="studio">by Ascent Studios</p><p class="tag">Plan it, make it, deliver it</p><p class="lic" id="splic"></p>
-<div class="go"><button class="btn" id="spgo" data-a="splash-close">Open Prepared Pro</button><button class="btn ghost" id="spcode" data-a="splash-code" hidden>I have a license code</button><button class="btn ghost" data-a="splash-help">Help</button></div>
+<div class="go"><button class="btn" id="spgo" data-a="splash-close">Open Prepared Pro</button><button class="btn ghost" id="spbuy" data-a="splash-buy" hidden>Purchase Prepared Pro</button><button class="btn ghost" id="spcode" data-a="splash-code" hidden>I have a license code</button><button class="btn ghost" data-a="splash-help">Help</button></div>
 <p class="terms" id="spterms"></p></div>
 <p class="by"><b>Ascent Studios</b><span>&copy; 2026 Ascent Studios LLC. All rights reserved.</span><span id="spver"></span></p></div>
 <dialog id="helpdlg"><form method="dialog"><h2>Help</h2><p class="hint" style="font-size:15px;margin:0">Tap a heading to open it.</p><div class="btnrow" style="margin:8px 0"><a class="btn ghost sm" href="https://www.youtube.com/playlist?list=PLZ5lmzCjqGoA" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Watch the how-to videos</a> <button type="button" class="btn ghost sm" data-a="check-update">Check for updates now</button> <button type="button" class="btn ghost sm" data-a="tour">Take the picture tour</button> <button type="button" class="btn ghost sm" data-a="guides-show">Show the &ldquo;in 5 minutes&rdquo; guides again</button></div><div id="helpbody"><div class="hsearchw"><input type="search" id="hsearch" placeholder="Search Help, for example: backup, letters, license" aria-label="Search Help" autocomplete="off"><p class="hint" id="hsnone" hidden>Nothing found. Try one word, such as backup.</p></div><div class="hcards"><button type="button" class="hcard" data-hg="hg-1"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-talk"/></svg><span>Talks and lessons</span></button><button type="button" class="hcard" data-hg="hg-2"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-write"/></svg><span>Writing and research</span></button><button type="button" class="hcard" data-hg="hg-3"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-meet"/></svg><span>Meetings and events</span></button><button type="button" class="hcard" data-hg="hg-4"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-people"/></svg><span>People</span></button><button type="button" class="hcard" data-hg="hg-5"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-money"/></svg><span>Money and shopping</span></button><button type="button" class="hcard" data-hg="hg-6"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-note"/></svg><span>Notes and journal</span></button></div><h3 class="hgrp" id="hg-0"><svg class="i" aria-hidden="true" focusable="false"><use href="#ic-flag"/></svg>Start here</h3><details open><summary>Getting started</summary><p>Prepared Pro keeps everything you are preparing in one place, on your own device. Five steps get you going.</p><ol><li><b>Choose your setup.</b> The first time you open it on a device, a short tour ends with Choose your setup. Pick the kind of work you do, and you land on My Day with a Start here card. To change it later, press Settings in the left column, then Getting started, then Choose your setup. The + Add button at the top of the left column asks What are you adding?</li><li><b>Start a project.</b> Press New project, give it a name, choose what you are preparing, and set the date it is due. Each kind starts with a checklist that fits it.</li><li><b>Open My Day.</b> My Day shows what is late, what is due today and what is coming this week, with the three colors explained in What the colors mean. The Overview has a Start anywhere section, so you do not have to work in order.</li><li><b>Add your people and notes.</b> Contacts keeps the people you write to and meet. The Notebook keeps your own notes and journal. Both can be linked to your projects.</li><li><b>Back up.</b> Everything is saved on your own device as you go. Now and then, press Backup and restore to save a copy, and use Sync Now! to move your work between your own devices.</li></ol><p>Looking for something? Use the search box at the top of this window. What is new is in the next section, and your computer or phone is covered in Windows, Android and Linux.</p></details><details><summary>What is new</summary><p>3.392: The Dictate button is removed from the Journal and Notebook note window, because on the iPad the words did not show until the note was closed and reopened. To speak into a note, press the microphone key on your keyboard, which works in the note on the iPad. Dictate stays in the other boxes. Tested in Chromium only; please check on the iPad.</p>
@@ -1818,6 +1829,8 @@ html[data-navdesc="1"] .snav .nav[data-desc]{flex-wrap:wrap;row-gap:0}html[data-
 <dialog id="gatedlg">
   <form method="dialog" id="gateform" onsubmit="return false">
     <h2>Prepared Pro</h2>
+    <p class="hint" id="gatenote" style="font-size:15px;font-weight:600" hidden></p>
+    <p style="margin:0 0 12px" id="gatetrialrow" hidden><button type="button" class="btn ghost" id="gatetrial" data-a="trial-start">Start my 3-day trial</button></p>
     <p class="hint" style="font-size:15px">Enter your license code to begin. It works without an internet connection, and you enter it once on each of your own devices.</p>
     <p style="margin:0 0 12px"><a class="btn" id="gatebuylink" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;line-height:24px">Get a license code</a></p>
     <label class="f">License code<textarea id="gatecode" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the code from your receipt"></textarea></label>
@@ -7239,20 +7252,55 @@ async function verifyStoredLicense(){
   if(r){ ui.licensed = r.id; } else { delete state.license; save(); }
   gateWait = false; render(true); try{ gateDraw(); }catch(e){}
 }
+/* 3.447: a 3-day trial in the store build. The first day is stamped on this device; the clock cannot be set back to gain time. */
+const TRIAL_DAYS = 3, TRIAL_KEY = 'pp.trial';
+function trialRead(){ try{ const o = JSON.parse(localStorage.getItem(TRIAL_KEY) || 'null'); if(o && +o.s > 0) return {s:+o.s, m:+o.m || +o.s}; }catch(e){} return window.__trialMem || null; }
+function trialWrite(o){ window.__trialMem = o; try{ localStorage.setItem(TRIAL_KEY, JSON.stringify(o)); }catch(e){} }
+function trialState(){
+  if(!REQUIRE_CODE || licensed()) return {phase:'off'};
+  const o = trialRead(); if(!o) return {phase:'none'};
+  const now = Date.now(), t = Math.max(now, o.m); if(t - o.m > 60000){ o.m = t; trialWrite(o); }
+  const left = o.s + TRIAL_DAYS * 864e5 - t;
+  return left > 0 ? {phase:'on', msLeft:left, end:o.s + TRIAL_DAYS * 864e5} : {phase:'over'};
+}
+function trialStart(){ if(trialRead()) return; const n = Date.now(); trialWrite({s:n, m:n}); }
+function trialLabel(st){ const ms = st.msLeft; if(ms > 864e5){ const d = Math.ceil(ms / 864e5); return 'Trial: ' + d + ' days left'; } const h = Math.ceil(ms / 36e5); return 'Trial: last day, ' + (h > 1 ? h + ' hours left' : 'less than an hour left'); }
+function trialEnds(st){ try{ return new Date(st.end).toLocaleString([], {weekday:'long', hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; } }
+let gateManual = false;
+function trialDraw(){
+  const w = document.getElementById('trialwrap'); if(!w) return;
+  const st = trialState(), on = st.phase === 'on' && splash.hidden;
+  w.hidden = !on; if(!on){ const tp = document.getElementById('trialtip'); if(tp) tp.hidden = true; return; }
+  document.getElementById('trialtxt').textContent = trialLabel(st) + '. Ends ' + trialEnds(st) + '.';
+}
+function trialTip(n){
+  const st = trialState(); if(st.phase !== 'on') return;
+  const day = ymd(today()); if(lsGet('pp.trialtip') === day) return;
+  if(document.querySelector('dialog[open]') || !splash.hidden){ if((n || 0) < 40) setTimeout(() => { try{ trialTip((n || 0) + 1); }catch(e){} }, 2500); return; }
+  lsSet('pp.trialtip', day);
+  trialDraw(); const tp = document.getElementById('trialtip'); if(!tp) return;
+  document.getElementById('tiptxt').textContent = trialLabel(st) + '.'; tp.hidden = false;
+  clearTimeout(window.__tipT); window.__tipT = setTimeout(() => { tp.hidden = true; }, 20000);
+}
+setInterval(() => { try{ trialDraw(); gateDraw(); }catch(e){} }, 60000);
 function gateDraw(){
   const g = document.getElementById('gatedlg'); if(!g) return;
-  const lock = REQUIRE_CODE && !licensed() && !gateWait && !gateHold;
-  if(lock && !g.open){ const a = document.getElementById('gatebuylink'), u = cleanUrl(BUY_URL); if(a){ a.hidden = !u; if(u) a.href = u; } g.showModal(); }
-  else if(!lock && g.open) g.close();
+  const ts = trialState(), lock = REQUIRE_CODE && !licensed() && !gateWait && !gateHold && ts.phase !== 'on';
+  const nt = document.getElementById('gatenote'), tr = document.getElementById('gatetrialrow');
+  if(nt){ nt.hidden = ts.phase !== 'over'; nt.textContent = 'Your 3-day trial has ended. Enter your license code to keep using Prepared Pro. Everything you made is still here.'; }
+  if(tr) tr.hidden = ts.phase !== 'none';
+  if((lock || gateManual) && !g.open){ const a = document.getElementById('gatebuylink'), u = cleanUrl(BUY_URL); if(a){ a.hidden = !u; if(u) a.href = u; } g.showModal(); }
+  else if(!lock && !gateManual && g.open) g.close();
+  try{ trialDraw(); }catch(e){}
 }
-{ const g = document.getElementById('gatedlg'); if(g){ g.addEventListener('cancel', e => { if(REQUIRE_CODE && !licensed()) e.preventDefault(); }); g.addEventListener('close', () => setTimeout(() => { try{ gateDraw(); }catch(e){} }, 0)); } }
+{ const g = document.getElementById('gatedlg'); if(g){ g.addEventListener('cancel', e => { if(REQUIRE_CODE && !licensed() && !gateManual) e.preventDefault(); }); g.addEventListener('close', () => { gateManual = false; setTimeout(() => { try{ gateDraw(); }catch(e){} }, 0); }); } }
 async function gateGo(){
   const msg = document.getElementById('gatemsg'), f = document.getElementById('gatecode'), raw = f.value;
   if(!raw.trim()){ msg.textContent = 'Paste your license code first.'; return; }
   msg.textContent = 'Checking the code...';
   let id; try{ const r = await checkCodeFull(raw); id = r ? r.id : null; }catch(e){ msg.textContent = 'Activation needs a secure web address (one that starts with https). Open the app from your website and try again.'; return; }
   if(!id){ msg.textContent = 'That code did not work. Check that you pasted all of it, with nothing missing at the start or end.'; return; }
-  state.license = String(raw).replace(/\s+/g, ''); ui.licensed = id; save(); f.value = ''; msg.textContent = ''; render(true); licenseStatusLine(); gateDraw(); toast('License active. Thank you!', true);
+  state.license = String(raw).replace(/\s+/g, ''); ui.licensed = id; save(); f.value = ''; msg.textContent = ''; gateManual = false; render(true); licenseStatusLine(); gateDraw(); toast('License active. Thank you!', true);
   if(gateAfter){ gateAfter = false; setTimeout(afterSplash, 600); }
 }
 
@@ -7260,7 +7308,7 @@ async function gateGo(){
 const splash = document.getElementById('splash'), helpdlg = document.getElementById('helpdlg');
 
 /* Version, install hint, backup nudge, support */
-const APP_VERSION = '3.446';
+const APP_VERSION = '3.447';
 const SUPPORT_EMAIL = 'AscentStudiosOnline@gmail.com';
 const instDlg = document.getElementById('insthint');
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -7403,7 +7451,8 @@ function makeExample(){
   toast('Here is an example. Look around. When you are done, press Delete this example near the top of the project.', true);
 }
 function afterSplash(){
-  if(REQUIRE_CODE && !licensed() && !gateWait){ gateAfter = true; return; }
+  if(REQUIRE_CODE && !licensed() && !gateWait && trialState().phase !== 'on'){ gateAfter = true; return; }
+  setTimeout(() => { try{ trialTip(); }catch(e){} }, 1500);
   try{ ledCatchUp(true); }catch(e){}
   try{ if(!navigator.webdriver && tourDue()){ tourFirst = true; tourOpen(); return; } }catch(e){}
   try{ if(startAsk()) return; }catch(e){}
@@ -7440,10 +7489,12 @@ function eulaAccept(){ try{ localStorage.setItem('preparedpro.eula', EULA_VER); 
 document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#splash')) clearTimeout(splashAuto); }, true);
 function splashStatus(){
   const el = document.getElementById('splic'); if(!el) return;
-  el.textContent = licensed() ? 'License active' : 'Enter your license code';
-  const ok = eulaOk();
-  const lk = REQUIRE_CODE && !licensed(), sc = document.getElementById('spcode');
-  document.getElementById('spgo').textContent = lk ? (ok ? 'Purchase Prepared Pro' : 'I agree. Purchase Prepared Pro') : (ok ? 'Open Prepared Pro' : 'I agree. Open Prepared Pro');
+  const ts = trialState(), ok = eulaOk();
+  el.textContent = licensed() ? 'License active' : ts.phase === 'on' ? trialLabel(ts) : ts.phase === 'none' ? '3 days to try it' : 'Enter your license code';
+  const lk = REQUIRE_CODE && !licensed(), sc = document.getElementById('spcode'), sb = document.getElementById('spbuy');
+  const go = lk ? (ts.phase === 'none' ? 'Start my 3-day trial' : ts.phase === 'on' ? 'Continue my trial' : 'Purchase Prepared Pro') : 'Open Prepared Pro';
+  document.getElementById('spgo').textContent = (ok || go === 'Continue my trial' ? '' : 'I agree. ') + go;
+  if(sb){ sb.hidden = !(lk && ts.phase !== 'over'); sb.textContent = ok ? 'Purchase Prepared Pro' : 'I agree. Purchase Prepared Pro'; }
   if(sc){ sc.hidden = !lk; sc.textContent = ok ? 'I have a license code' : 'I agree. I have a license code'; }
   document.getElementById('spterms').innerHTML = ok ? '<button type="button" class="link" data-a="eula">License agreement and copyright</button>' : 'By pressing the button you agree to the <button type="button" class="link" data-a="eula">License Agreement</button>. Please read it first.';
 }
@@ -7462,7 +7513,7 @@ document.addEventListener('keydown', e => { if(!splash.hidden && e.key === 'Esca
 const ugdlg = document.getElementById('ugdlg'), ugform = document.getElementById('ugform');
 function licenseStatusLine(){
   const b = document.getElementById('licbtn'); if(!b) return;
-  splashStatus(); b.textContent = licensed() ? 'License active' : 'Enter your license code';
+  splashStatus(); b.textContent = licensed() ? 'License active' : 'Enter your license code'; try{ trialDraw(); }catch(e){}
 }
 const setdlg = document.getElementById('setdlg'), setform = document.getElementById('setform');
 function setFoldDraw(){ const box = document.getElementById('setjump'); const fs = [...document.querySelectorAll('#setform > fieldset')]; const auto = !navigator.webdriver;
@@ -19333,7 +19384,12 @@ document.addEventListener('click', e => {
   else if(a === 'help'){ helpdlg.showModal(); }
   else if(a === 'eula'){ eulaDlg.showModal(); }
   else if(a === 'email-support'){ supportMail(); }
-  else if(a === 'splash-close'){ if(REQUIRE_CODE && !licensed()){ const u = cleanUrl(BUY_URL); if(!eulaOk()) eulaAccept(); if(u) window.open(u, '_blank', 'noopener'); } hideSplash(true); }
+  else if(a === 'splash-close'){ if(REQUIRE_CODE && !licensed()){ const ts = trialState(); if(ts.phase === 'over'){ const u = cleanUrl(BUY_URL); if(!eulaOk()) eulaAccept(); if(u) window.open(u, '_blank', 'noopener'); } else { if(!eulaOk()) eulaAccept(); trialStart(); } } hideSplash(true); }
+  else if(a === 'splash-buy'){ const u = cleanUrl(BUY_URL); if(!eulaOk()) eulaAccept(); if(u) window.open(u, '_blank', 'noopener'); hideSplash(true); }
+  else if(a === 'trial-start'){ if(!eulaOk()) eulaAccept(); trialStart(); gateAfter = false; gateDraw(); toast('Your 3-day trial has started.', true); try{ afterSplash(); }catch(e){} }
+  else if(a === 'trial-buy'){ const u = cleanUrl(BUY_URL); if(u) window.open(u, '_blank', 'noopener'); }
+  else if(a === 'trial-code'){ gateManual = true; gateDraw(); }
+  else if(a === 'trial-tipx'){ const tp = document.getElementById('trialtip'); if(tp) tp.hidden = true; }
   else if(a === 'splash-code'){ hideSplash(true); }
   else if(a === 'splash-help'){ clearTimeout(splashAuto); helpdlg.showModal(); }
   else if(a === 'colors-reset'){ const cv = dvCur(), old = JSON.stringify(cv.look || null); colorsSet(cv, {theme:'auto', accent:'orig', bgc:'orignavy', pnc:'orignavy', depth:'soft', wall:''}); lookApply(); save(); try{ swDraw(); openAppearance(); }catch(x){}
